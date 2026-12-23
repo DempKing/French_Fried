@@ -4,7 +4,7 @@ export const INK = '#2b1d14';
 export const f = (n) => (Math.round(n * 10) / 10).toString();
 
 /** Hex color to [r, g, b]. */
-function toRgb(hex) {
+export function toRgb(hex) {
   let h = hex.replace('#', '');
   if (h.length === 3)
     h = h
@@ -96,34 +96,79 @@ export const ellipse = (cx, cy, rx, ry) =>
 export const rrect = (x, y, w, h, r) =>
   `M${f(x + r)} ${f(y)}H${f(x + w - r)}Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + r)}V${f(y + h - r)}Q${f(x + w)} ${f(y + h)} ${f(x + w - r)} ${f(y + h)}H${f(x + r)}Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - r)}V${f(y + r)}Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)}Z`;
 
+/** The outline color for a fill: a deep, warm version of the color itself instead of flat black. */
+export const edge = (hex) => mix(shade(hex, -0.62), '#33101c', 0.38);
+
+/** A color's lit and shadowed ends: light leans warm, shadow leans plum. */
+const lit = (hex, k = 0.3) => mix(hex, '#fff3cf', k);
+const dim = (hex, k = 0.34) => mix(shade(hex, -k), '#4a1238', 0.16);
+
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const bare = (hex) => hex.slice(1).toLowerCase();
+/** The shared volume gradient for a color. Its id depends only on the color, so copies are interchangeable. */
+const volumeId = (hex) => `vol-${bare(hex)}`;
+const volumeDef = (hex) =>
+  `<linearGradient id="${volumeId(hex)}" x1=".22" y1="0" x2=".72" y2="1"><stop offset="0" stop-color="${lit(hex)}"/><stop offset=".42" stop-color="${hex}"/><stop offset="1" stop-color="${dim(hex, 0.26)}"/></linearGradient>`;
+
+/** Line work with no fill of its own (limbs, cracks, casings) uses one warm brown. */
+export const LINE = '#4a1c18';
+
+/**
+ * Turns flat, black-outlined drawing code into lit, painted shapes: every inked shape gets a volume
+ * gradient in its own color and an outline in a deep shade of that color.
+ */
+export function finish(svg) {
+  const used = new Set();
+  const out = svg.replace(/<(path|rect|circle|ellipse|polygon)\b[^>]*>/g, (tag) => {
+    if (!tag.includes(`stroke="${INK}"`)) return tag;
+    const fill = tag.match(/ fill="([^"]*)"/)?.[1];
+    if (!fill || !HEX.test(fill)) return tag.replace(`stroke="${INK}"`, `stroke="${LINE}"`);
+    used.add(fill);
+    return tag
+      .replace(` fill="${fill}"`, ` fill="url(#${volumeId(fill)})"`)
+      .replace(`stroke="${INK}"`, `stroke="${edge(fill)}"`)
+      .replace(/stroke-width="([\d.]+)"/, (_, w) => `stroke-width="${f(w * 0.86)}"`);
+  });
+  return used.size ? `<defs>${[...used].map(volumeDef).join('')}</defs>${out}` : out;
+}
+
 let seq = 0;
 /**
- * Cel-shaded shape: base fill, a darker crescent toward the bottom-right,
- * a soft highlight toward the top-left, then the ink outline on top.
+ * A lit, rounded shape: volume gradient, a soft shadow building toward the bottom-right edge, light
+ * catching the top-left edge, a specular highlight, then an outline in a deep shade of the same color.
  */
 export function cel(
   d,
   color,
-  { sw = 2.5, depth = 5, dark = -0.24, light = 0.55, hl = null, ink = INK } = {},
+  { sw = 2.5, depth = 5, dark = -0.24, light = 0.55, hl = null, ink = null } = {},
 ) {
   const id = `cl${(++seq).toString(36)}`;
-  const dk = shade(color, dark);
-  const h = hl
-    ? `<ellipse cx="${f(hl[0])}" cy="${f(hl[1])}" rx="${f(hl[2])}" ry="${f(hl[3])}" fill="#fff" opacity="${light}" transform="rotate(${hl[4] ?? -25} ${f(hl[0])} ${f(hl[1])})"/>`
+  const g = `cg${seq.toString(36)}`;
+  const k = Math.abs(dark);
+  const shadow = dim(color, Math.min(0.6, k * 1.9));
+  const inner = (w, o, dx, dy, c) =>
+    `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w)}" opacity="${o}" transform="translate(${f(dx)} ${f(dy)})"/>`;
+  const volume = depth
+    ? inner(depth * 3.4, 0.3, -depth * 0.35, -depth * 0.5, shadow) +
+      inner(depth * 1.7, 0.42, -depth * 0.25, -depth * 0.35, shadow) +
+      inner(Math.max(1.2, depth * 0.42), 0.6, sw * 0.5 + 0.7, sw * 0.5 + 0.9, lit(color, 0.75))
     : '';
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${dk}"/><g clip-path="url(#${id})"><path d="${d}" fill="${color}" transform="translate(${f(-depth * 0.7)} ${f(-depth)})"/>${h}</g>${sw ? `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` : ''}`;
+  const h = hl
+    ? `<ellipse cx="${f(hl[0])}" cy="${f(hl[1])}" rx="${f(hl[2] * 1.5)}" ry="${f(hl[3] * 1.5)}" fill="#fff" opacity="${f(light * 0.4)}" transform="rotate(${hl[4] ?? -25} ${f(hl[0])} ${f(hl[1])})"/><ellipse cx="${f(hl[0])}" cy="${f(hl[1])}" rx="${f(hl[2] * 0.8)}" ry="${f(hl[3] * 0.8)}" fill="#fff" opacity="${Math.min(1, light + 0.25)}" transform="rotate(${hl[4] ?? -25} ${f(hl[0])} ${f(hl[1])})"/>`
+    : '';
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath><linearGradient id="${g}" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${lit(color, Math.min(0.34, k * 1.3))}"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${dim(color, k * 0.8)}"/></linearGradient></defs><path d="${d}" fill="url(#${g})"/><g clip-path="url(#${id})">${volume}${h}</g>${sw ? `<path d="${d}" fill="none" stroke="${ink || edge(color)}" stroke-width="${f(sw * 0.84)}" stroke-linejoin="round" stroke-linecap="round"/>` : ''}`;
 }
 
 /**
- * Cheap two-tone piece for small topping bits (no clip path): dark base with
- * outline, then a lighter inset nudged up-left.
+ * Cheap lit piece for small topping bits (no clip path): a deep base with an outline, then a
+ * lighter inset nudged up-left.
  */
 export function bit(d, color, { sw = 1.4, dark = -0.28, cx, cy, inset = 0.78, hi = true } = {}) {
   const t =
     cx != null
       ? `translate(${f(cx * (1 - inset) - 0.9)} ${f(cy * (1 - inset) - 1.1)}) scale(${inset})`
       : 'translate(-1 -1)';
-  return `<path d="${d}" fill="${shade(color, dark)}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>
+  return `<path d="${d}" fill="${dim(color, Math.abs(dark) * 1.1)}" stroke="${edge(color)}" stroke-width="${f(sw * 0.9)}" stroke-linejoin="round"/>
     <path d="${d}" fill="${color}" transform="${t}"/>
-    ${hi && cx != null ? `<circle cx="${f(cx - 1.6)}" cy="${f(cy - 1.8)}" r="1.1" fill="#fff" opacity=".7"/>` : ''}`;
+    ${hi && cx != null ? `<circle cx="${f(cx - 1.6)}" cy="${f(cy - 1.8)}" r="1.1" fill="#fff" opacity=".8"/>` : ''}`;
 }

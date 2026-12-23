@@ -30,9 +30,10 @@ const art = await esbuild.build({
   logLevel: 'warning',
 });
 const fonts = [
-  ['Lilita One', 400, '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'],
-  ['Nunito', 700, '@fontsource/nunito/files/nunito-latin-700-normal.woff2'],
-  ['Nunito', 900, '@fontsource/nunito/files/nunito-latin-900-normal.woff2'],
+  ['Shrikhand', 400, '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2'],
+  ['Barlow Condensed', 600, '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2'],
+  ['Barlow Condensed', 800, '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2'],
+  ['Barlow', 700, '@fontsource/barlow/files/barlow-latin-700-normal.woff2'],
 ]
   .map(
     ([family, weight, file]) =>
@@ -41,36 +42,36 @@ const fonts = [
   .join('');
 const gameCss = readFileSync(join(root, 'styles.css'), 'utf8');
 
-// Styles for the pictures: the diner sunburst, the logo, and how the drawings are placed.
+// Styles for the pictures: the lamplit rays, the logo, and how the drawings are placed.
 const css = `
 ${fonts}
 ${gameCss}
 html, body { margin: 0; background: transparent; overflow: hidden; }
 .sa-stage { position: relative; overflow: hidden; font-family: var(--font-body); }
-/* The sunburst: mustard rays from a point, red around the edges, a faint halftone over it all. */
+/* A heat lamp's glow on the teal of the game's kitchen and night sky, with soft rays. */
 .sa-burst { position: absolute; inset: 0;
   background:
-    radial-gradient(circle at var(--bx) var(--by), rgba(255, 250, 240, .55) 0, transparent 34%),
-    radial-gradient(circle at var(--bx) var(--by), transparent 38%, rgba(224, 52, 42, .82) 92%),
-    repeating-conic-gradient(from 4deg at var(--bx) var(--by), #f6c844 0 6deg, #fbdc72 6deg 12deg); }
-.sa-dots { position: absolute; inset: 0; opacity: .12;
-  background: radial-gradient(circle, #2b1d14 1.4px, transparent 1.6px) 0 0 / 14px 14px; }
-/* The counter along the bottom: red, with a white stripe and a dark edge. */
-.sa-counter { position: absolute; left: 0; right: 0; bottom: 0; background: #e0342a;
-  border-top: calc(var(--u) * .5) solid #2b1d14; box-shadow: inset 0 calc(var(--u) * 1.4) 0 #fffaf0, inset 0 calc(var(--u) * 1.9) 0 #2b1d14; }
-.sa-counter::after { content: ''; position: absolute; inset: calc(var(--u) * 2.6) 0 0;
-  background: repeating-linear-gradient(90deg, #e0342a 0 calc(var(--u) * 4), #c92a21 0 calc(var(--u) * 8)); }
-/* The logo, as on the title screen: mustard "French", red "Fried!", thick ink outline and drop shadow. */
+    radial-gradient(circle at var(--bx) var(--by), rgba(255, 232, 160, .95) 0, rgba(255, 176, 58, .72) 20%, rgba(214, 96, 40, .34) 42%, transparent 66%),
+    radial-gradient(circle at 50% 45%, transparent 45%, rgba(4, 12, 20, .72) 100%),
+    repeating-conic-gradient(from 4deg at var(--bx) var(--by), #17555a 0 6deg, #0f3f46 6deg 12deg); }
+/* The counter along the bottom: polished wood with a lit front edge. */
+.sa-counter { position: absolute; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(rgba(255, 214, 140, .42), transparent 45%, rgba(20, 4, 6, .5)),
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 24), rgba(30, 8, 6, .6) calc(var(--u) * 24) calc(var(--u) * 24.5)), linear-gradient(#a85f2e, #6d3217);
+  box-shadow: inset 0 calc(var(--u) * .5) 0 #f0b36c, 0 calc(var(--u) * -1.5) calc(var(--u) * 4) rgba(3, 8, 12, .45); }
+/* The logo, as on the title screen: golden "French", cream "Fried!", each with a deep painted edge. */
 .sa-logo { position: absolute; margin: 0; display: flex; flex-direction: column; line-height: .84;
-  font-family: var(--font-head); font-weight: 400; color: var(--mustard); white-space: nowrap;
-  -webkit-text-stroke: .085em #2b1d14; paint-order: stroke fill;
-  text-shadow: .06em .07em 0 #2b1d14, .02em .1em 0 #2b1d14; transform: translate(-50%, -50%) rotate(-5deg); }
-.sa-logo span:last-child { color: var(--red); margin-left: .9em; }
+  font-family: var(--font-head); font-weight: 400; color: #ffd043; white-space: nowrap;
+  -webkit-text-stroke: .07em #3d100c; paint-order: stroke fill;
+  text-shadow: 0 .02em 0 #3d100c, 0 .04em 0 #3d100c, 0 .06em 0 #3d100c, 0 .08em 0 #3d100c, 0 .1em 0 #3d100c, 0 .14em .1em rgba(3, 6, 12, .6);
+  transform: translate(-50%, -50%) rotate(-5deg); }
+.sa-logo span:last-child { color: #fff3dc; margin-left: .9em; -webkit-text-stroke-color: #b01c16;
+  text-shadow: 0 .02em 0 #b01c16, 0 .04em 0 #9a1714, 0 .06em 0 #7d1212, 0 .08em 0 #5a0f14, 0 .1em 0 #5a0f14, 0 .14em .1em rgba(3, 6, 12, .6); }
 .sa-item { position: absolute; transform: translate(-50%, -50%); }
 .sa-item > svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.sa-shadow { filter: drop-shadow(0 calc(var(--u) * .7) 0 rgba(43, 29, 20, .35)); }
+.sa-shadow { filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 1.2) rgba(3, 8, 12, .5)); }
 .sa-cardwrap { position: absolute; transform-origin: 50% 100%; }
-.sa-cardwrap .card { box-shadow: 0 6px 0 #2b1d14; cursor: default; }
+.sa-cardwrap .card { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .65), 0 0 0 1.5px var(--rim), 0 10px 18px rgba(3, 8, 12, .5); cursor: default; }
 .sa-steam { position: absolute; width: calc(var(--u) * 1.2); border-radius: 50%;
   border: calc(var(--u) * .35) solid rgba(255, 250, 240, .8); border-color: rgba(255, 250, 240, .8) transparent transparent;
   height: calc(var(--u) * 5); }
@@ -130,7 +131,7 @@ function stage(w, h, pieces, { burst = [0.5, 0.45], counter = 0, transparent = f
     .join('');
   const bg = transparent
     ? ''
-    : `<div class="sa-burst" style="--bx:${burst[0] * 100}%;--by:${burst[1] * 100}%"></div><div class="sa-dots"></div>${
+    : `<div class="sa-burst" style="--bx:${burst[0] * 100}%;--by:${burst[1] * 100}%"></div>${
         counter ? `<div class="sa-counter" style="height:${px(counter)}"></div>` : ''
       }`;
   return `<div class="sa-stage" style="width:${w}px;height:${h}px;--u:${u}px">${bg}${body}</div>`;
@@ -304,20 +305,28 @@ const ART = [
     ],
     opts: { burst: [0.72, 0.5], counter: 0.1 },
   },
-  // Icons: the boat from the app icon, on ketchup red.
+  // Icons: the boat from the app icon, under a heat lamp.
   {
     file: 'community/community_icon.jpg',
     w: 184,
     h: 184,
-    pieces: [{ boat: ['ketchup', 'salt', 'sunglasses'], x: 0.5, y: 0.54, size: 1.02, shadow: false }],
+    pieces: [{ boat: ['ketchup', 'sunglasses'], x: 0.5, y: 0.54, size: 1.02, shadow: false }],
     opts: { icon: true },
+  },
+  // The desktop app's own icon (electron-builder makes every platform's version from it).
+  {
+    file: '../build/icon.png',
+    w: 512,
+    h: 512,
+    pieces: [{ boat: ['ketchup', 'sunglasses'], x: 0.5, y: 0.54, size: 1.02, shadow: false }],
+    opts: { icon: true, round: true },
   },
   // The client icons: the same rounded icon at every size Windows and Linux ask for (packed into an .ico below).
   ...[16, 24, 32, 48, 64, 96, 128, 256].map((n) => ({
     file: `community/icons/icon_${n}.png`,
     w: n,
     h: n,
-    pieces: [{ boat: ['ketchup', 'salt', 'sunglasses'], x: 0.5, y: 0.54, size: 1.02, shadow: false }],
+    pieces: [{ boat: ['ketchup', 'sunglasses'], x: 0.5, y: 0.54, size: 1.02, shadow: false }],
     opts: { icon: true, round: true },
   })),
 ];
@@ -354,7 +363,7 @@ for (const a of ART) {
   const page = await browser.newPage({ viewport: { width: a.w, height: a.h } });
   let inner = stage(a.w, a.h, a.pieces, a.opts);
   if (a.opts?.icon)
-    inner = `<div style="width:${a.w}px;height:${a.h}px;background:#e0342a;border-radius:${a.opts.round ? '18%' : '0'};overflow:hidden;position:relative">${stage(a.w, a.h, a.pieces, { transparent: true })}</div>`;
+    inner = `<div style="width:${a.w}px;height:${a.h}px;background:radial-gradient(circle at 50% 42%,#ffd56a,#f0782a 46%,#b81f18 88%);border-radius:${a.opts.round ? '18%' : '0'};overflow:hidden;position:relative">${stage(a.w, a.h, a.pieces, { transparent: true })}</div>`;
   await page.setContent(html(inner));
   await page.addScriptTag({ content: art.outputFiles[0].text });
   // Swap the placeholders for the game's drawings.

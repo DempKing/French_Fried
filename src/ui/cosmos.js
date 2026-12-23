@@ -1,7 +1,8 @@
 // The mysterious letter, the spaceship pickup, and the Hall of Fame.
 
 import { renderFryGuy } from '../art/fryguy.js';
-import { INK } from '../art/paint.js';
+import { icon } from '../art/icons.js';
+import { finish, INK } from '../art/paint.js';
 import { planet } from '../art/planets.js';
 import { sfx } from '../audio.js';
 import { acceptLetter, getFry, induct, LEAGUE_MAP, power } from '../game/lab.js';
@@ -13,22 +14,22 @@ const S = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linec
 
 /** The mysterious letter envelope. */
 function envelopeSvg() {
-  return `<svg class="envelope" viewBox="0 0 220 150" aria-hidden="true">
+  return `<svg class="envelope" viewBox="0 0 220 150" aria-hidden="true">${finish(`
     <rect x="10" y="20" width="200" height="120" rx="10" fill="#efe1c6" ${S}/>
     <path d="M10 30L110 96L210 30" fill="none" ${S}/>
     <path class="flap" d="M10 30L110 96L210 30L210 24Q210 20 200 20H20Q10 20 10 24Z" fill="#e3cfa8" ${S}/>
     <circle cx="110" cy="92" r="20" fill="#6a3fd1" ${S}/>
-    <path d="M110 78l4 9h9l-7 6l3 9l-9 -5l-9 5l3 -9l-7 -6h9Z" fill="#ffe36d"/>
+    <path d="M110 78l4 9h9l-7 6l3 9l-9 -5l-9 5l3 -9l-7 -6h9Z" fill="#ffe36d"/>`)}
   </svg>`;
 }
 
 /** A UFO. */
 export function ufoSvg(cls = '') {
-  return `<svg class="ufo ${cls}" viewBox="0 0 200 110" aria-hidden="true">
+  return `<svg class="ufo ${cls}" viewBox="0 0 200 110" aria-hidden="true">${finish(`
     <path d="M70 46Q70 8 100 8Q130 8 130 46Z" fill="#9fe8ff" opacity=".9" ${S}/>
     <ellipse cx="100" cy="56" rx="92" ry="22" fill="#9aa7b5" ${S}/>
     <ellipse cx="100" cy="50" rx="60" ry="10" fill="#c9d4df"/>
-    ${[30, 62, 100, 138, 170].map((x, i) => `<circle class="blink b${i % 3}" cx="${x}" cy="${60 + (i % 2 ? 2 : 4)}" r="6" fill="#ffe36d" ${S}/>`).join('')}
+    ${[30, 62, 100, 138, 170].map((x, i) => `<circle class="blink b${i % 3}" cx="${x}" cy="${60 + (i % 2 ? 2 : 4)}" r="6" fill="#ffe36d" ${S}/>`).join('')}`)}
   </svg>`;
 }
 
@@ -43,7 +44,7 @@ export function openLetter(app, fry) {
       <p>Word of your victories has traveled across the stars. Every arena on your home world and on all four food worlds has fallen before you.</p>
       <p>You are hereby invited to the <b>Champions of the Universe Tournament</b>: 128 of the fiercest fighters in the galaxy, one prize of <b>$1,000,000</b>, and the title <i>Champion of the Universe</i>.</p>
       <p>Should you accept, transport will arrive shortly. Please stand very still.</p>
-      <p class="letter-sign">— The Galactic Fry Federation 🛸</p>
+      <p class="letter-sign">The Galactic Fry Federation</p>
     </div>
     <div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" id="acceptLetter">Accept the invitation</button></div>
   </div>`,
@@ -51,7 +52,7 @@ export function openLetter(app, fry) {
   );
   $('[data-close]', modal).onclick = () => {
     closeModal();
-    toast('📜 The letter is saved in the Lab. Answer it any time.', 'info');
+    toast(`${icon('scroll')} The letter is saved in the Lab. Answer it any time.`, 'info');
   };
   $('#acceptLetter', modal).onclick = () => {
     const res = acceptLetter(app.state, fry.id);
@@ -118,16 +119,16 @@ export function renderHall(app, root) {
     <div class="plaque-frame">${renderFryGuy(f, { mood: 'happy' })}</div>
     <h3>${esc(f.name)}</h3>
     <p class="muted">${kindLabel(f)} · Power ${power(f)} · ${f.wins} wins</p>
-    <div class="plaque-trophies">${f.titles.map((t) => `<span title="${esc(LEAGUE_MAP[t]?.name || t)}">${t === 'universe' ? '🌌' : '🏆'}</span>`).join('')}</div>
+    <div class="plaque-trophies">${f.titles.map((t) => `<span title="${esc(LEAGUE_MAP[t]?.name || t)}">${icon(t === 'universe' ? 'galaxy' : 'trophy')}</span>`).join('')}</div>
     ${f.titles.includes('universe') ? '<p class="uni">Champion of the Universe</p>' : ''}
   </div>`;
   root.innerHTML = `<section class="hall">
-    <div class="hall-head"><h1>🏛️ Hall of Fame</h1>
+    <div class="hall-head"><h1>Hall of Fame</h1>
       <p>The greatest fighters of all time, retired in glory. Hall of Famers can't enter arenas or explore any more, but <b>breeding with a Hall of Famer doubles the offspring's stats</b>.</p>
-      <button class="btn btn-primary" id="hallBreed">🧬 Breed a legend in the Lab</button></div>
+      <button class="btn btn-primary" id="hallBreed">${icon('dna')} Breed a legend in the Lab</button></div>
     <div class="plaques">${members.map(plaque).join('') || '<p class="muted">No inductees yet. Induct a Champion of the Universe below.</p>'}</div>
-    <h2>Eligible for induction</h2>
-    <div class="candidates">${candidates.map((f) => `<div class="candidate">${renderFryGuy(f)}<div><b>${esc(f.name)}</b><small>${kindLabel(f)} · ${f.titles.length} troph${f.titles.length > 1 ? 'ies' : 'y'} · Power ${power(f)}</small></div><button class="btn small" data-induct="${f.id}">Induct</button></div>`).join('') || '<p class="muted">Only a Champion of the Universe can be inducted. Win the Champions of the Universe tournament with a fighter to make them eligible.</p>'}</div>
+    <div class="board"><h2>Eligible for induction</h2>
+    <div class="candidates">${candidates.map((f) => `<div class="candidate">${renderFryGuy(f)}<div><b>${esc(f.name)}</b><small>${kindLabel(f)} · ${f.titles.length} troph${f.titles.length > 1 ? 'ies' : 'y'} · Power ${power(f)}</small></div><button class="btn small" data-induct="${f.id}">Induct</button></div>`).join('') || '<p class="muted">Only a Champion of the Universe can be inducted. Win the Champions of the Universe tournament with a fighter to make them eligible.</p>'}</div></div>
   </section>`;
   $('#hallBreed', root).onclick = () => app.go('lab');
   $$('[data-induct]', root).forEach(
@@ -135,7 +136,7 @@ export function renderHall(app, root) {
       (b.onclick = () => {
         const f = getFry(s, +b.dataset.induct);
         openModal(
-          `<h2>🏛️ Induct ${esc(f.name)}?</h2>${statBlock(f)}<p>They'll retire from all arenas, exploring and treatments for good.</p><div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" data-yes>Induct</button></div>`,
+          `${icon('hall', 'hero')}<h2>Induct ${esc(f.name)}?</h2>${statBlock(f)}<p>They'll retire from all arenas, exploring and treatments for good.</p><div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" data-yes>Induct</button></div>`,
           { cls: 'center' },
         );
         $('[data-close]').onclick = closeModal;
@@ -148,7 +149,7 @@ export function renderHall(app, root) {
             return;
           }
           sfx('achievement');
-          toast(`🏛️ ${esc(f.name)} entered the Hall of Fame!`, 'achieve');
+          toast(`${icon('hall')} ${esc(f.name)} entered the Hall of Fame!`, 'achieve');
           app.commit();
         };
       }),

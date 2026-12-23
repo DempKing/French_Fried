@@ -5,7 +5,7 @@ import { CARDS } from '../data/recipes.js';
 import { cardArtSvg } from './cards.js';
 import { renderBoat } from './fries.js';
 import { renderFryGuy } from './fryguy.js';
-import { INK, shade } from './paint.js';
+import { edge, finish, INK, shade } from './paint.js';
 import { planetSvg } from './planets.js';
 
 /** Badge colors for each achievement category. */
@@ -55,7 +55,7 @@ const SYMBOLS = {
     <ellipse cx="38" cy="66" rx="26" ry="9" fill="#ffd95a" ${S}/><path d="M12 66v-10c0 5 12 9 26 9s26-4 26-9v10" fill="#f2c94c" ${S}/><ellipse cx="38" cy="54" rx="26" ry="9" fill="#ffe27a" ${S}/>
     <path d="M58 30h28a6 6 0 0 1 6 6v42a6 6 0 0 1-6 6H58Z" fill="#6fcf7f" ${S}/><circle cx="75" cy="57" r="9" fill="#bff0c4" ${S}/><path d="M75 51v12" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`,
   bag: `<path d="M34 30q16 -14 32 0l-6 8h-20Z" fill="#c9a06a" ${S}/><path d="M40 38h20q26 14 22 40q-3 14 -32 14q-29 0 -32 -14q-4 -26 22 -40Z" fill="#e0b97a" ${S}/>
-    <path d="M38 38h24" ${S}/><text x="50" y="80" text-anchor="middle" font-family="Lilita One, Arial Black, sans-serif" font-size="34" fill="#2fa35a" stroke="${INK}" stroke-width="2">$</text>`,
+    <path d="M38 38h24" ${S}/><text x="50" y="80" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="34" fill="#2fa35a" stroke="${INK}" stroke-width="2">$</text>`,
   book: `<path d="M14 22q18 -6 36 4v62q-18 -10 -36 -4Z" fill="#fff6e2" ${S}/><path d="M86 22q-18 -6 -36 4v62q18 -10 36 -4Z" fill="#fff6e2" ${S}/>
     <path d="M22 36q10 -3 20 2M22 48q10 -3 20 2M22 60q10 -3 20 2M58 38q10 -5 20 -2M58 50q10 -5 20 -2M58 62q10 -5 20 -2" stroke="#c99a5b" stroke-width="3" stroke-linecap="round" fill="none"/>`,
   dna: dnaSymbol(),
@@ -117,7 +117,7 @@ function art(icon) {
     case 'planet':
       return planetSvg(icon.id, { x: x + 22, y: y + 22, size: w - 44 });
     default:
-      return `<svg x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${w - 20}" viewBox="0 0 100 100">${SYMBOLS[icon.kind] || SYMBOLS.medal}</svg>`;
+      return `<svg x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${w - 20}" viewBox="0 0 100 100">${finish(SYMBOLS[icon.kind] || SYMBOLS.medal)}</svg>`;
   }
 }
 
@@ -136,8 +136,8 @@ export function achievementIcon(a, { locked = false, size, square = false } = {}
   const fs = a.badge ? Math.min(34, 290 / Math.max(a.badge.length, 1)) : 0;
   const bw = a.badge ? Math.min(216, a.badge.length * fs * 0.66 + 30) : 0;
   const badge = a.badge
-    ? `<g><rect x="${128 - bw / 2}" y="196" width="${bw}" height="44" rx="22" fill="#fff8e6" stroke="${INK}" stroke-width="6"/>
-    <text x="128" y="${218 + fs * 0.36}" text-anchor="middle" font-family="Lilita One, Arial Black, sans-serif" font-size="${fs}" fill="${INK}">${a.badge}</text></g>`
+    ? `<g><rect x="${128 - bw / 2}" y="196" width="${bw}" height="44" rx="22" fill="#fff8e6" stroke="${edge(col)}" stroke-width="5"/>
+    <text x="128" y="${218 + fs * 0.36}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" letter-spacing="1" font-size="${fs * 1.12}" fill="${INK}">${a.badge}</text></g>`
     : '';
   const dim = size ? `width="${size}" height="${size}"` : '';
   return `<svg class="ach-icon" viewBox="0 0 256 256" ${dim} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -149,7 +149,7 @@ export function achievementIcon(a, { locked = false, size, square = false } = {}
     <g ${locked ? `filter="url(#${k}f)"` : ''}>
       ${square ? `<rect width="256" height="256" fill="${shade(col, -0.55)}"/>` : ''}
       <g clip-path="url(#${k}c)"><rect width="256" height="256" fill="url(#${k}g)"/>${rays}<ellipse cx="128" cy="212" rx="78" ry="14" fill="#000" opacity=".18"/></g>
-      <rect x="10" y="10" width="236" height="236" rx="44" fill="none" stroke="${INK}" stroke-width="8"/>
+      <rect x="10" y="10" width="236" height="236" rx="44" fill="none" stroke="${edge(col)}" stroke-width="8"/>
       <rect x="22" y="22" width="212" height="212" rx="34" fill="none" stroke="${locked ? '#fff' : '#ffe27a'}" stroke-width="5" opacity="${locked ? 0.35 : 0.9}"/>
       <g clip-path="url(#${k}c)">${art(a.icon)}</g>
       ${badge}

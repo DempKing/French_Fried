@@ -1,5 +1,6 @@
 import { makeRng } from '../game/rng.js';
 import { ING } from './ingredientArt.js';
+import { finish, toRgb } from './paint.js';
 
 // Hand-built SVG illustrations for every card. All art uses a 100x100 viewBox
 // with a chunky dark outline for a cartoon sticker look.
@@ -192,14 +193,30 @@ const OBJ = {
     <path d="M38 62 Q50 98 62 62Z" fill="#ffb31a" ${W}/><path d="M44 62 Q50 84 56 62Z" fill="#fff3b0"/>`,
 };
 
-/** A card's artwork without the outer <svg> tag. */
+const drawn = new Map();
+/** A card's artwork without the outer <svg> tag. Drawn once, then reused. */
 export function cardArtInner(card) {
+  if (!drawn.has(card.id)) drawn.set(card.id, finish(draw(card)));
+  return drawn.get(card.id);
+}
+
+function draw(card) {
   if (card.kind === 'object')
     return (OBJ[card.id] || (() => `<text x="50" y="60" text-anchor="middle" font-size="40">?</text>`))();
   const fn = ING[card.art.t];
   return fn
     ? fn(card.art, makeRng(`card-${card.id}`))
     : `<circle cx="50" cy="50" r="30" fill="${card.art.c}" ${W}/>`;
+}
+
+// Backdrop colors for the card pictures, like a drawer of old matchbooks.
+const TINTS = ['#2a938d', '#eba527', '#dd4f38', '#7a55b3', '#458fc9', '#7da339', '#e27f93', '#35608f'];
+/** The backdrop color that sets a card's picture off best (chosen from the four furthest from its own color). */
+export function cardTint(card) {
+  const own = toRgb(card.art?.c || `#${cardArtInner(card).match(/vol-([0-9a-f]{6})/)?.[1] || '888888'}`);
+  const far = (hex) => toRgb(hex).reduce((sum, v, i) => sum + (v - own[i]) ** 2, 0);
+  const best = [...TINTS].sort((a, b) => far(b) - far(a)).slice(0, 4);
+  return best[Math.floor(makeRng(`tint-${card.id}`)() * best.length)];
 }
 
 export function cardArtSvg(card, cls = '') {

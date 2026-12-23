@@ -7,7 +7,7 @@ import { CARDS } from '../data/recipes.js';
 import { activeDeckList, HAND_SIZE } from '../game/kitchen.js';
 import { fmt, sellCard, sellValue } from '../game/state.js';
 import { collectionBar } from './collection.js';
-import { $$, cardHtml, toast } from './dom.js';
+import { $$, cardBackHtml, cardHtml, toast } from './dom.js';
 
 /** Groups the deck screen sorts cards into. */
 const GROUPS = [
@@ -28,8 +28,7 @@ export function renderDeck(app, root) {
     const cards = list
       .map((c) => {
         const n = s.deck[c.id] || 0;
-        if (!n)
-          return `<div class="deck-item missing"><div class="card silhouette"><span class="card-name">???</span><span class="card-art">?</span><span class="card-foot">not owned</span></div></div>`;
+        if (!n) return `<div class="deck-item missing">${cardBackHtml('Not owned')}</div>`;
         const benched = s.benched[c.id] || 0;
         return `<div class="deck-item">
         ${cardHtml(c.id, { tag: 'div', count: n, cls: benched >= n ? 'benched' : '' })}
@@ -50,7 +49,7 @@ export function renderDeck(app, root) {
   }).join('');
 
   root.innerHTML = `<section class="deck">
-    <div class="deck-head">
+    <div class="deck-head board">
       <h1>Your Deck</h1>
       <p><b>${active}</b> active cards (${total} owned) · <b>${owned}/${all}</b> unique cards collected</p>
       ${collectionBar(s)}

@@ -1,6 +1,7 @@
 // The Lab: grow, modify, train and breed GMO fries.
 
 import { renderFryGuy, traitBadges } from '../art/fryguy.js';
+import { icon } from '../art/icons.js';
 import { sfx } from '../audio.js';
 import { SPECIES_LABEL, SPECIES_STRENGTH } from '../data/species.js';
 import {
@@ -49,7 +50,7 @@ const ui = { selected: null, breedA: null, breedB: null };
 export function statBlock(fry) {
   const st = computeStats(fry);
   const bar = (label, v, max) =>
-    `<div class="stat"><span>${label}</span><div class="sbar"><div style="width:${Math.min(100, (v / max) * 100)}%"></div></div><b>${v}</b></div>`;
+    `<div class="stat stat-${label.toLowerCase()}"><span>${label}</span><div class="sbar"><div style="width:${Math.min(100, (v / max) * 100)}%"></div></div><b>${v}</b></div>`;
   return `<div class="stats">
     ${bar('Starch', st.hp, 300)}${bar('Crisp', st.atk, 50)}${bar('Grease', st.def, 30)}${bar('Speed', st.spd, 40)}
     <div class="stat-mini">Crit ${Math.round(st.crit * 100)}% · Dodge ${Math.round(st.dodge * 100)}% · Power <b>${power(fry)}</b></div>
@@ -82,7 +83,7 @@ function dnaVault(s, sel) {
       </div></div></div>`;
     })
     .join('');
-  return `<h3>🧬 DNA Vault <small>${isFry ? `${sel.dnaSplices || 0}/${MAX_DNA_SPLICES} DNA splices used` : "creatures can't take DNA splices"}</small></h3>
+  return `<h3>${icon('dna')} DNA Vault <small>${isFry ? `${sel.dnaSplices || 0}/${MAX_DNA_SPLICES} DNA splices used` : "creatures can't take DNA splices"}</small></h3>
     <p class="muted small">Splicing mixes a creature's DNA into this fry: a stat boost plus its world's signature trait. Collect ${GROW_DNA_SAMPLES} samples to grow the creature itself. Find DNA by exploring Worlds.</p>
     <div class="dna-list">${items || '<p class="muted">No DNA yet. Go exploring!</p>'}</div>`;
 }
@@ -93,8 +94,8 @@ export function fryCardHtml(fry, { selected = false, busy = false } = {}) {
     ${renderFryGuy(fry)}
     <span class="fname">${esc(fry.name)}</span>
     <span class="muted">${kindLabel(fry)} · Power ${power(fry)}${fry.wins ? ` · ${fry.wins}W` : ''}</span>
-    ${fry.titles.length ? `<span class="titles">🏆 ${fry.titles.length} troph${fry.titles.length > 1 ? 'ies' : 'y'}${fry.titles.includes('universe') ? ' · 🌌 Universe Champion' : ''}</span>` : ''}
-    ${busy ? '<span class="busy">In the Fryer</span>' : fry.letter ? '<span class="busy letter">📜 Letter!</span>' : fry.hof ? '<span class="busy hof">🏛️ Hall of Fame</span>' : fry.invited ? '<span class="busy invited">🛸 Invited</span>' : ''}
+    ${fry.titles.length ? `<span class="titles">${icon('trophy')} ${fry.titles.length} troph${fry.titles.length > 1 ? 'ies' : 'y'}${fry.titles.includes('universe') ? ` · ${icon('galaxy')} Universe Champion` : ''}</span>` : ''}
+    ${busy ? '<span class="busy">In the Fryer</span>' : fry.letter ? `<span class="busy letter">${icon('scroll')} Letter!</span>` : fry.hof ? `<span class="busy hof">${icon('hall')} Hall of Fame</span>` : fry.invited ? `<span class="busy invited">${icon('ufo')} Invited</span>` : ''}
   </button>`;
 }
 
@@ -128,7 +129,7 @@ export function renderLab(app, root) {
         const has = sel.traits.includes(t.id);
         if (has) {
           return `<button class="trait-btn has" data-purge="${t.id}" ${s.money < PURGE_COST ? 'disabled' : ''} title="Remove ${esc(t.name)}">
-          <b>${t.name}</b><small>${t.desc}</small><span class="remove">✓ Installed · Remove ${fmt(PURGE_COST)}</span></button>`;
+          <b>${t.name}</b><small>${t.desc}</small><span class="remove">${icon('check')} Installed · Remove ${fmt(PURGE_COST)}</span></button>`;
         }
         return `<button class="trait-btn" data-splice="${t.id}" ${sel.traits.length >= 3 || s.money < t.cost ? 'disabled' : ''} title="${esc(t.desc)}">
         <b>${t.name}</b><small>${t.desc}</small><span>${fmt(t.cost)}</span></button>`;
@@ -137,25 +138,25 @@ export function renderLab(app, root) {
     detail = `
       <div class="lab-detail">
         <div class="lab-hero">
-          <div class="tube">${renderFryGuy(sel, { mood: 'happy' })}<div class="bubbles"><i></i><i></i><i></i><i></i></div></div>
+          <div class="tube"><div class="tube-glass"><div class="bubbles"><i></i><i></i><i></i><i></i><i></i><i></i></div>${renderFryGuy(sel, { mood: 'happy' })}</div></div>
           <div>
-            <h2>${esc(sel.name)} <button class="btn tiny" id="renameBtn">✏️</button></h2>
+            <h2>${esc(sel.name)} <button class="btn tiny" id="renameBtn">${icon('pencil')}</button></h2>
             <p class="muted">${kindLabel(sel)} · ${sel.wins} wins · ${sel.trained} treatments</p>
-            ${sel.titles.length ? `<p class="trophies">${sel.titles.map((t) => `<span title="${esc(LEAGUE_MAP[t]?.name || t)}">🏆 ${esc(LEAGUE_MAP[t]?.name || t)}</span>`).join('')}</p>` : ''}
+            ${sel.titles.length ? `<p class="trophies">${sel.titles.map((t) => `<span title="${esc(LEAGUE_MAP[t]?.name || t)}">${icon('trophy')}${esc(LEAGUE_MAP[t]?.name || t)}</span>`).join('')}</p>` : ''}
             ${
               !sel.letter && !sel.invited && sel.titles.length
                 ? (() => {
                     const need = trophiesOffered(s);
                     const have = need.filter((t) => sel.titles.includes(t)).length;
-                    return `<p class="hint">📜 ${have}/${need.length} trophies from your home world and the four food worlds. Win them all to receive a mysterious letter.</p>`;
+                    return `<p class="hint">${icon('scroll')} ${have}/${need.length} trophies from your home world and the four food worlds. Win them all to receive a mysterious letter.</p>`;
                   })()
                 : ''
             }
-            ${sel.letter ? '<button class="btn btn-primary letter-btn" id="letterBtn">📜 Read the mysterious letter</button>' : ''}
-            ${sel.invited && !sel.titles.includes('universe') ? '<p class="hint">🛸 Invited to the Champions of the Universe on the Alien Planet.</p>' : ''}
-            ${sel.titles.includes('universe') ? '<button class="btn small" id="inductBtn">🏛️ Induct into the Hall of Fame</button>' : ''}
+            ${sel.letter ? `<button class="btn btn-primary letter-btn" id="letterBtn">${icon('scroll')} Read the mysterious letter</button>` : ''}
+            ${sel.invited && !sel.titles.includes('universe') ? `<p class="hint">${icon('ufo')} Invited to the Champions of the Universe on the Alien Planet.</p>` : ''}
+            ${sel.titles.includes('universe') ? `<button class="btn small" id="inductBtn">${icon('hall')} Induct into the Hall of Fame</button>` : ''}
             ${statBlock(sel)}
-            <div class="traits">${sel.traits.length ? sel.traits.map((t) => `<span class="trait removable" title="${esc(TRAIT_MAP[t].desc)}">${TRAIT_MAP[t].name} <button class="x" data-purge="${t}" title="Remove ${TRAIT_MAP[t].name} for ${fmt(PURGE_COST)}">✕ Remove</button></span>`).join('') : '<span class="muted">No traits spliced yet (max 3).</span>'}</div>
+            <div class="traits">${sel.traits.length ? sel.traits.map((t) => `<span class="trait removable" title="${esc(TRAIT_MAP[t].desc)}">${TRAIT_MAP[t].name} <button class="x" data-purge="${t}" title="Remove ${TRAIT_MAP[t].name} for ${fmt(PURGE_COST)}">Remove</button></span>`).join('') : '<span class="muted">No traits spliced yet (max 3).</span>'}</div>
           </div>
         </div>
         <h3>Treatments <small>${SPECIES_LABEL[sp]} specialty: ${SPECIES_STRENGTH[sp]}</small></h3><div class="row wrap">${trainBtns}</div>
@@ -166,9 +167,9 @@ export function renderLab(app, root) {
   }
 
   root.innerHTML = `<section class="lab">
-    <div class="lab-head"><h1>🧪 The Lab</h1>
+    <div class="lab-head"><h1>The Lab</h1>
       <p class="muted">Grow spuds, splice in traits, pump them full of starch, and breed champions. ${labCount(s)}/${LAB_CAPACITY} vats in use.</p>
-      <button class="btn btn-primary" id="breedBtn" ${s.money >= BREED_COST ? '' : 'disabled'} title="${s.money >= BREED_COST ? 'Breed two fighters, or one fighter with a wild spud' : `Need ${fmt(BREED_COST)}`}">🧬 Breeding Chamber (${fmt(BREED_COST)})</button>
+      <button class="btn btn-primary" id="breedBtn" ${s.money >= BREED_COST ? '' : 'disabled'} title="${s.money >= BREED_COST ? 'Breed two fighters, or one fighter with a wild spud' : `Need ${fmt(BREED_COST)}`}">${icon('dna')} Breeding Chamber <span class="cost">${fmt(BREED_COST)}</span></button>
     </div>
     <div class="lab-body"><div class="fry-list">${list}</div>${detail}</div>
   </section>`;
@@ -186,7 +187,7 @@ export function renderLab(app, root) {
     grow.onclick = () =>
       act(app, growSpud(s, app.rng), (r) => {
         ui.selected = r.fry.id;
-        toast(`🌱 ${esc(r.fry.name)} sprouted!`, 'good');
+        toast(`${icon('sprout')} ${esc(r.fry.name)} sprouted!`, 'good');
       });
   $('#breedBtn', root).onclick = () => openBreeding(app);
   if (!sel) return;
@@ -195,7 +196,7 @@ export function renderLab(app, root) {
     (b) =>
       (b.onclick = () =>
         act(app, splice(s, sel.id, b.dataset.splice), () =>
-          toast(`🧬 ${TRAIT_MAP[b.dataset.splice].name} spliced!`, 'good'),
+          toast(`${icon('dna')} ${TRAIT_MAP[b.dataset.splice].name} spliced!`, 'good'),
         )),
   );
   $$('[data-purge]', root).forEach(
@@ -210,7 +211,7 @@ export function renderLab(app, root) {
       (b.onclick = () =>
         act(app, spliceDNA(s, sel.id, b.dataset.dnaSplice), (r) =>
           toast(
-            `🧬 ${esc(sel.name)} absorbed ${esc(CREATURE_MAP[b.dataset.dnaSplice].name)} DNA${r.trait ? ` and gained ${TRAIT_MAP[r.trait].name}` : ''}!`,
+            `${icon('dna')} ${esc(sel.name)} absorbed ${esc(CREATURE_MAP[b.dataset.dnaSplice].name)} DNA${r.trait ? ` and gained ${TRAIT_MAP[r.trait].name}` : ''}!`,
             'good',
           ),
         )),
@@ -220,7 +221,7 @@ export function renderLab(app, root) {
       (b.onclick = () =>
         act(app, growFromDNA(s, b.dataset.dnaGrow, app.rng), (r) => {
           ui.selected = r.fry.id;
-          toast(`🧪 ${esc(r.fry.name)} emerged from the vat!`, 'good');
+          toast(`${icon('flask')} ${esc(r.fry.name)} emerged from the vat!`, 'good');
         })),
   );
   const lb = $('#letterBtn', root);
@@ -229,21 +230,21 @@ export function renderLab(app, root) {
   if (ib)
     ib.onclick = () => {
       openModal(
-        `<h2>🏛️ Induct ${esc(sel.name)}?</h2><p>Hall of Famers retire from all arenas, exploring and treatments. They can still be bred, and <b>breeding with a Hall of Famer doubles the offspring's stats</b>.</p><div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" data-yes>Induct</button></div>`,
+        `${icon('hall', 'hero')}<h2>Induct ${esc(sel.name)}?</h2><p>Hall of Famers retire from all arenas, exploring and treatments. They can still be bred, and <b>breeding with a Hall of Famer doubles the offspring's stats</b>.</p><div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" data-yes>Induct</button></div>`,
         { cls: 'center' },
       );
       $('[data-close]').onclick = closeModal;
       $('[data-yes]').onclick = () => {
         closeModal();
         act(app, induct(s, sel.id), () => {
-          toast(`🏛️ ${esc(sel.name)} entered the Hall of Fame!`, 'achieve');
+          toast(`${icon('hall')} ${esc(sel.name)} entered the Hall of Fame!`, 'achieve');
           app.go('hall');
         });
       };
     };
   $('#compostBtn', root).onclick = () => {
     openModal(
-      `<h2>Compost ${esc(sel.name)}?</h2><p>This fry will be returned to the earth. Forever.</p><div class="row center"><button class="btn" data-close>Keep</button><button class="btn danger" data-yes>Compost</button></div>`,
+      `${renderFryGuy(sel, { cls: 'big' })}<h2>Compost ${esc(sel.name)}?</h2><p>This fry will be returned to the earth. Forever.</p><div class="row center"><button class="btn" data-close>Keep</button><button class="btn danger" data-yes>Compost</button></div>`,
       { cls: 'center' },
     );
     $('[data-close]').onclick = closeModal;
@@ -254,7 +255,7 @@ export function renderLab(app, root) {
   };
   $('#renameBtn', root).onclick = () => {
     openModal(
-      `<h2>Rename</h2><input id="nameIn" maxlength="24" value="${esc(sel.name)}"><div class="row center"><button class="btn btn-primary" data-ok>Save</button></div>`,
+      `${renderFryGuy(sel, { mood: 'happy', cls: 'big' })}<h2>Rename</h2><input id="nameIn" maxlength="24" value="${esc(sel.name)}"><div class="row center"><button class="btn btn-primary" data-ok>Save</button></div>`,
       { cls: 'center' },
     );
     const inp = $('#nameIn');
@@ -300,8 +301,9 @@ function openBreeding(app) {
   const option = (side, id, f, extra = '') =>
     `<button class="mini-fry ${(side === 'A' ? ui.breedA : ui.breedB) === id ? 'sel' : ''}" data-side="${side}" data-id="${id}">${renderFryGuy(f)}<span>${esc(f.name)}</span>${extra}</button>`;
   const pick = (side) =>
-    fries.map((f) => option(side, f.id, f, f.hof ? '<small>🏛️ Hall of Fame</small>' : '')).join('') +
-    option(side, WILD_PARENT, WILD_PROTO, '<small>random donor</small>');
+    fries
+      .map((f) => option(side, f.id, f, f.hof ? `<small>${icon('hall')} Hall of Fame</small>` : ''))
+      .join('') + option(side, WILD_PARENT, WILD_PROTO, '<small>random donor</small>');
   const A = parentOf(ui.breedA);
   const B = parentOf(ui.breedB);
   const pool = [...new Set([...(A?.traits || []), ...(B?.traits || [])])];
@@ -313,11 +315,11 @@ function openBreeding(app) {
       ? `You need ${fmt(BREED_COST)} to breed.`
       : '';
   openModal(
-    `<h2>🧬 Breeding Chamber</h2>
-    <p class="muted">Offspring lean toward the stronger parent's stats, inherit 1–2 traits, and have a 20% chance of a wild mutation. No partner? Pick a <b>Wild Spud</b>, a random fresh spud donor.${legacy ? " <b>🏛️ Breeding with a Hall of Famer doubles the baby's stats!</b>" : ''}</p>
+    `<h2>Breeding Chamber</h2>
+    <p class="muted">Offspring lean toward the stronger parent's stats, inherit 1–2 traits, and have a 20% chance of a wild mutation. No partner? Pick a <b>Wild Spud</b>, a random fresh spud donor.${legacy ? " <b>Breeding with a Hall of Famer doubles the baby's stats!</b>" : ''}</p>
     <div class="breed">
       <div><h3>Parent A</h3><div class="mini-list">${pick('A')}</div></div>
-      <div class="heart">❤️</div>
+      <div class="heart">${icon('heart')}</div>
       <div><h3>Parent B</h3><div class="mini-list">${pick('B')}</div></div>
     </div>
     <p>Possible inherited traits: ${pool.length ? pool.map((t) => `<span class="trait">${TRAIT_MAP[t].name}</span>`).join(' ') : '<span class="muted">none (a mutation could still happen)</span>'}</p>
@@ -350,8 +352,8 @@ function openBreeding(app) {
     openModal(
       `<div class="result"><h2>It's a fry!</h2>${renderFryGuy(res.fry, { mood: 'happy', cls: 'big' })}
       <h3>${esc(res.fry.name)}</h3><p class="muted">Generation ${res.fry.gen}</p>
-      ${res.legacy ? '<p class="hint">🏛️ Hall of Fame bloodline: stats doubled!</p>' : ''}
-      ${res.mutation ? `<p class="hint">⚡ Mutation! Gained <b>${TRAIT_MAP[res.mutation].name}</b></p>` : ''}
+      ${res.legacy ? `<p class="hint">${icon('hall')} Hall of Fame bloodline: stats doubled!</p>` : ''}
+      ${res.mutation ? `<p class="hint">${icon('bolt')} Mutation! Gained <b>${TRAIT_MAP[res.mutation].name}</b></p>` : ''}
       ${statBlock(res.fry)}<div class="traits">${traitBadges(res.fry)}</div>
       <button class="btn btn-primary" data-close>Welcome to the family</button></div>`,
       { cls: 'center', onClose: () => app.render() },

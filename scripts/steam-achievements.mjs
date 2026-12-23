@@ -39,19 +39,20 @@ await writeFile(
 
 let font = '';
 try {
-  const b64 = (
-    await readFile(
-      path.join(root, 'node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'),
-    )
-  ).toString('base64');
-  font = `@font-face{font-family:'Lilita One';src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
+  for (const [family, weight, file] of [
+    ['Shrikhand', 400, 'shrikhand/files/shrikhand-latin-400-normal.woff2'],
+    ['Barlow Condensed', 800, 'barlow-condensed/files/barlow-condensed-latin-800-normal.woff2'],
+  ]) {
+    const b64 = (await readFile(path.join(root, 'node_modules/@fontsource', file))).toString('base64');
+    font += `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
+  }
 } catch {
   /* system font fallback */
 }
 
 const sheet = `<!doctype html><meta charset="utf-8"><title>French Fried! achievements</title>
 <style>${font} body{font-family:system-ui,sans-serif;background:#fdf3e1;margin:24px;color:#2b1d14}
-h2{font-family:'Lilita One',sans-serif;margin:24px 0 8px} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+h2{font-family:'Shrikhand',sans-serif;margin:24px 0 8px} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 figure{margin:0;text-align:center} figure svg{width:128px;height:128px} figcaption b{display:block} figcaption small{color:#7a6650}</style>
 <h1>French Fried! achievements (${ACHIEVEMENTS.length})</h1>
 ${Object.entries(CATEGORY)

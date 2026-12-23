@@ -1,6 +1,7 @@
 // Worlds: travel, explore for wild creatures and their DNA, and enter world arenas.
 
 import { renderFryGuy } from '../art/fryguy.js';
+import { icon } from '../art/icons.js';
 import { planet } from '../art/planets.js';
 import { worldScene } from '../art/worldScenes.js';
 import { sfx } from '../audio.js';
@@ -36,7 +37,7 @@ function worldCard(w, s, first) {
   return `<button class="world-card space" style="--wc:${w.color}" data-travel="${w.id}" ${owned ? 'disabled' : ''} title="${esc(w.desc)}">
     <span class="world-title">${w.name}</span>
     ${planet(w.id)}
-    <span class="world-foot"><span class="world-trait">🧬 ${trait.name}</span><span class="world-go">${owned ? '✅ Unlocked' : first ? 'Travel here · Free' : `Unlock · ${fmt(worldCost(s))}`}</span></span>
+    <span class="world-foot"><span class="world-trait">${icon('dna')} ${trait.name}</span><span class="world-go">${owned ? `${icon('check')} Unlocked` : first ? 'Travel here · Free' : `Unlock · ${fmt(worldCost(s))}`}</span></span>
   </button>`;
 }
 
@@ -45,12 +46,12 @@ export function renderWorlds(app, root) {
   const s = app.state;
   if (!worldsUnlocked(s)) {
     root.innerHTML =
-      '<section class="worlds"><h1>🌍 Worlds</h1><p>Win the <b>Legendary Vat</b> in The Fryer to discover new Worlds.</p></section>';
+      '<section class="worlds"><h1>Worlds</h1><p>Win the <b>Legendary Vat</b> in The Fryer to discover new Worlds.</p></section>';
     return;
   }
   if (!s.worlds.owned.length) {
     root.innerHTML = `<section class="worlds">
-      <h1>🌍 Choose your first World</h1>
+      <h1>Choose your first World</h1>
       <p>You've conquered every Fryer league. New worlds await, each with wild creatures to battle, DNA to collect, and arenas of its own. <b>Your first world is free</b>; the others cost ${fmt(WORLD_COST)} each.</p>
       <div class="world-grid">${TRAVEL_WORLDS.map((w) => worldCard(w, s, true)).join('')}</div>
     </section>`;
@@ -67,7 +68,7 @@ export function renderWorlds(app, root) {
     .map((x) => {
       const owned = worldOwned(s, x.id);
       return `<button class="planet-tab ${x.id === ui.world ? 'on' : ''} ${owned ? '' : 'locked'}" style="--wc:${x.color}" data-world="${x.id}" title="${owned ? x.name : `Unlock ${x.name} for ${fmt(worldCost(s))}`}">
-      ${planet(x.id)}${owned ? '' : `<em class="thumb-price">🔒 ${fmt(worldCost(s))}</em>`}<b>${x.name.replace(' World', '')}</b></button>`;
+      ${planet(x.id)}${owned ? '' : `<em class="thumb-price">${icon('lock')} ${fmt(worldCost(s))}</em>`}<b>${x.name.replace(' World', '')}</b></button>`;
     })
     .join('');
 
@@ -88,9 +89,9 @@ export function renderWorlds(app, root) {
       const open = !why;
       const champs = s.fryer.champions[a.id] || 0;
       return `<div class="arena-card ${open ? '' : 'locked'}">
-      <b>${open ? '' : '🔒 '}${L.name}</b>
+      <b>${open ? '' : icon('lock')}${L.name}</b>
       <span>${2 ** L.rounds}-fighter bracket${L.invite ? " of the galaxy's greatest" : ` of ${w.name} creatures`} · ${fmt(L.prize)}+ per win · Champion ${fmt(L.champBonus)}</span>
-      <span class="muted">Entry ${L.entry ? fmt(L.entry) : 'free'}${champs ? ` · 👑 ${champs}× champion` : ''}${open ? '' : ` · ${esc(why)}`}</span>
+      <span class="muted">Entry ${L.entry ? fmt(L.entry) : 'free'}${champs ? ` · ${icon('crown')} ${champs}× champion` : ''}${open ? '' : ` · ${esc(why)}`}</span>
       <button class="btn small" data-arena="${a.id}" ${open ? '' : 'disabled'}>Enter with selected fighter</button>
     </div>`;
     })
@@ -103,7 +104,7 @@ export function renderWorlds(app, root) {
       if (!seen)
         return `<div class="guide-entry unknown"><div class="mystery">?</div><b>???</b><small>${RARITY[c.rarity].label}</small></div>`;
       return `<div class="guide-entry rarity-${c.rarity}">${renderFryGuy(proto(c, w.id))}<b>${esc(c.name)}</b><small>${RARITY[c.rarity].label} · seen ${seen}×</small><small>${esc(c.blurb)}</small>
-      <span class="dna-count">🧬 ${dna} DNA${dna >= GROW_DNA_SAMPLES ? ' · ready to grow!' : ''}</span></div>`;
+      <span class="dna-count">${icon('dna')} ${dna} DNA${dna >= GROW_DNA_SAMPLES ? ' · ready to grow!' : ''}</span></div>`;
     })
     .join('');
 
@@ -113,13 +114,13 @@ export function renderWorlds(app, root) {
       <div class="explore-stage">
         ${worldScene(w.id)}
         <div class="stage-title"><h1>${w.name}</h1><p>${w.desc}</p></div>
-        <span class="stage-trait" title="${esc(TRAIT_MAP[w.trait].desc)}">🧬 ${TRAIT_MAP[w.trait].name}</span>
-        <button class="explore-btn" id="exploreBtn" ${ui.fry != null && s.money >= xCost ? '' : 'disabled'}><span>${w.id === 'alien' ? '🛸' : '🧭'}</span><b>Explore</b><small>${fmt(xCost)}</small></button>
+        <span class="stage-trait" title="${esc(TRAIT_MAP[w.trait].desc)}">${icon('dna')} ${TRAIT_MAP[w.trait].name}</span>
+        <button class="explore-btn" id="exploreBtn" ${ui.fry != null && s.money >= xCost ? '' : 'disabled'}><span>${icon(w.id === 'alien' ? 'ufo' : 'compass')}</span><b>Explore</b><small>${fmt(xCost)}</small></button>
         <div class="stage-fighters"><span class="stage-label">Explorer:</span>${fighters}</div>
       </div>
       <p class="muted small center">Beat the wild creature you meet to collect its DNA and a cash reward. If you lose, it escapes and your fighter makes it home.</p>
-      <h2>🏟️ Arenas</h2><div class="arena-list two">${arenas}</div>
-      <h2>📗 Field Guide <small>${w.creatures.filter((c) => s.worlds.seen[c.id]).length}/${w.creatures.length} discovered</small></h2>
+      <h2>${icon('stadium')} Arenas</h2><div class="arena-list two">${arenas}</div>
+      <h2>${icon('guide')} Field Guide <small>${w.creatures.filter((c) => s.worlds.seen[c.id]).length}/${w.creatures.length} discovered</small></h2>
       <div class="guide">${guide}</div>
     </div>
   </section>`;
@@ -175,7 +176,7 @@ function confirmTravel(app, id) {
   const w = WORLD_MAP[id];
   const cost = worldCost(s);
   openModal(
-    `<h2>Travel to ${w.name}?</h2><p>${w.desc}</p>
+    `<div class="travel-planet">${planet(w.id)}</div><h2>Travel to ${w.name}?</h2><p>${w.desc}</p>
     <p>${cost ? `Unlocking costs <b>${fmt(cost)}</b>.` : 'Your first world is <b>free</b>. Choose wisely: the others cost money to unlock later.'}</p>
     <div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" id="goWorld" ${s.money >= cost ? '' : 'disabled'}>${cost ? `Unlock · ${fmt(cost)}` : 'Travel (free)'}</button></div>`,
     { cls: 'center' },
@@ -191,7 +192,7 @@ function confirmTravel(app, id) {
     ui.world = id;
     sfx('achievement');
     closeModal();
-    toast(`🌍 Welcome to ${w.name}!`, 'good');
+    toast(`${icon('globe')} Welcome to ${w.name}!`, 'good');
     app.commit();
     $('#screen').scrollTop = 0;
   };
@@ -225,7 +226,7 @@ function doExplore(app, w) {
       app.reveal();
       sfx(res.won ? 'win' : 'fail');
       $('#xresult', modal).innerHTML = res.won
-        ? `<div class="verdict win"><h2>🧬 DNA collected!</h2><p>${esc(res.fry.name)} defeated the ${esc(c.name)}. +1 ${esc(c.name)} DNA and +${fmt(res.reward)}. You now have ${s.worlds.dna[c.id]}.</p><button class="btn btn-primary" id="xok">Back to camp</button></div>`
+        ? `<div class="verdict win">${icon('dna', 'hero')}<h2>DNA collected!</h2><p>${esc(res.fry.name)} defeated the ${esc(c.name)}. +1 ${esc(c.name)} DNA and +${fmt(res.reward)}. You now have ${s.worlds.dna[c.id]}.</p><button class="btn btn-primary" id="xok">Back to camp</button></div>`
         : `<div class="verdict lose"><h2>It got away!</h2><p>The ${esc(c.name)} was too strong this time. ${esc(res.fry.name)} limps home to train.</p><button class="btn" id="xok">Back to camp</button></div>`;
       $('#xresult', modal).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       $('#xok', modal).onclick = () => {
