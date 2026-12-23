@@ -39,12 +39,13 @@ await writeFile(
 
 let font = '';
 try {
-  const b64 = (
-    await readFile(
-      path.join(root, 'node_modules/@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2'),
-    )
-  ).toString('base64');
-  font = `@font-face{font-family:'Shrikhand';src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
+  for (const [family, weight, file] of [
+    ['Shrikhand', 400, 'shrikhand/files/shrikhand-latin-400-normal.woff2'],
+    ['Barlow Condensed', 800, 'barlow-condensed/files/barlow-condensed-latin-800-normal.woff2'],
+  ]) {
+    const b64 = (await readFile(path.join(root, 'node_modules/@fontsource', file))).toString('base64');
+    font += `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
+  }
 } catch {
   /* system font fallback */
 }

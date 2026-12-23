@@ -244,7 +244,7 @@ export function renderLab(app, root) {
     };
   $('#compostBtn', root).onclick = () => {
     openModal(
-      `<h2>Compost ${esc(sel.name)}?</h2><p>This fry will be returned to the earth. Forever.</p><div class="row center"><button class="btn" data-close>Keep</button><button class="btn danger" data-yes>Compost</button></div>`,
+      `${renderFryGuy(sel, { cls: 'big' })}<h2>Compost ${esc(sel.name)}?</h2><p>This fry will be returned to the earth. Forever.</p><div class="row center"><button class="btn" data-close>Keep</button><button class="btn danger" data-yes>Compost</button></div>`,
       { cls: 'center' },
     );
     $('[data-close]').onclick = closeModal;
@@ -255,7 +255,7 @@ export function renderLab(app, root) {
   };
   $('#renameBtn', root).onclick = () => {
     openModal(
-      `<h2>Rename</h2><input id="nameIn" maxlength="24" value="${esc(sel.name)}"><div class="row center"><button class="btn btn-primary" data-ok>Save</button></div>`,
+      `${renderFryGuy(sel, { mood: 'happy', cls: 'big' })}<h2>Rename</h2><input id="nameIn" maxlength="24" value="${esc(sel.name)}"><div class="row center"><button class="btn btn-primary" data-ok>Save</button></div>`,
       { cls: 'center' },
     );
     const inp = $('#nameIn');

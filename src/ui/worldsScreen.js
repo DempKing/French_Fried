@@ -176,7 +176,7 @@ function confirmTravel(app, id) {
   const w = WORLD_MAP[id];
   const cost = worldCost(s);
   openModal(
-    `<h2>Travel to ${w.name}?</h2><p>${w.desc}</p>
+    `<div class="travel-planet">${planet(w.id)}</div><h2>Travel to ${w.name}?</h2><p>${w.desc}</p>
     <p>${cost ? `Unlocking costs <b>${fmt(cost)}</b>.` : 'Your first world is <b>free</b>. Choose wisely: the others cost money to unlock later.'}</p>
     <div class="row center"><button class="btn" data-close>Not yet</button><button class="btn btn-primary" id="goWorld" ${s.money >= cost ? '' : 'disabled'}>${cost ? `Unlock · ${fmt(cost)}` : 'Travel (free)'}</button></div>`,
     { cls: 'center' },
