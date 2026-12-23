@@ -30,9 +30,10 @@ const art = await esbuild.build({
   logLevel: 'warning',
 });
 const fonts = [
-  ['Lilita One', 400, '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'],
-  ['Nunito', 700, '@fontsource/nunito/files/nunito-latin-700-normal.woff2'],
-  ['Nunito', 900, '@fontsource/nunito/files/nunito-latin-900-normal.woff2'],
+  ['Shrikhand', 400, '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2'],
+  ['Barlow Condensed', 600, '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2'],
+  ['Barlow Condensed', 800, '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2'],
+  ['Barlow', 700, '@fontsource/barlow/files/barlow-latin-700-normal.woff2'],
 ]
   .map(
     ([family, weight, file]) =>

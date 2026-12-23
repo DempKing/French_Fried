@@ -1,7 +1,10 @@
 // French Fried! - app shell: navigation, top bar, saving, settings and title screen.
 
 import { achievementIcon, CATEGORY } from './art/achievementIcons.js';
+import { awningSvg, backdrop } from './art/backdrops.js';
 import { renderBoat } from './art/fries.js';
+import { renderFryGuy } from './art/fryguy.js';
+import { icon } from './art/icons.js';
 import { configureAudio, setMusicScene, sfx, unlockAudio } from './audio.js';
 import { TOTAL_RECIPES } from './data/recipes.js';
 import { ACHIEVEMENTS, checkAchievements } from './game/achievements.js';
@@ -42,15 +45,15 @@ const steam = globalThis.frenchFriedNative || null; // provided by the Electron 
 
 /** The screens and the function that draws each. */
 const SCREENS = {
-  kitchen: { label: 'Kitchen', icon: '🍟', render: renderKitchen },
-  book: { label: 'Recipes', icon: '📖', render: renderBook },
-  deck: { label: 'Deck', icon: '🃏', render: renderDeck },
-  shop: { label: 'Shop', icon: '🛒', render: renderShop },
-  thrift: { label: 'Thrift', icon: '🧥', render: renderThrift, lock: 'thrift' },
-  lab: { label: 'Lab', icon: '🧪', render: renderLab, lock: 'lab' },
-  fryer: { label: 'Fryer', icon: '🔥', render: renderFryer, lock: 'fryer' },
-  worlds: { label: 'Worlds', icon: '🌍', render: renderWorlds, lock: 'worlds', hidden: true },
-  hall: { label: 'Hall', icon: '🏛️', render: renderHall, lock: 'hall', hidden: true },
+  kitchen: { label: 'Kitchen', icon: 'fries', render: renderKitchen },
+  book: { label: 'Recipes', icon: 'book', render: renderBook },
+  deck: { label: 'Deck', icon: 'cards', render: renderDeck },
+  shop: { label: 'Shop', icon: 'shop', render: renderShop },
+  thrift: { label: 'Thrift', icon: 'hanger', render: renderThrift, lock: 'thrift' },
+  lab: { label: 'Lab', icon: 'flask', render: renderLab, lock: 'lab' },
+  fryer: { label: 'Fryer', icon: 'flame', render: renderFryer, lock: 'fryer' },
+  worlds: { label: 'Worlds', icon: 'globe', render: renderWorlds, lock: 'worlds', hidden: true },
+  hall: { label: 'Hall', icon: 'hall', render: renderHall, lock: 'hall', hidden: true },
 };
 
 /** The music each screen plays (see src/music/): the Kitchen theme unless listed. */
@@ -74,6 +77,7 @@ const app = {
 
   render() {
     setMusicScene(MUSIC[app.screen] || 'kitchen');
+    setBackdrop(app.screen);
     if (app.screen === 'title') return renderTitle();
     const scr = SCREENS[app.screen];
     renderTopbar();
@@ -87,14 +91,14 @@ const app = {
     if (scr && isLocked(scr)) {
       sfx('error');
       if (scr.lock === 'hall') {
-        toast('🔒 Win the Champions of the Universe to open the Hall of Fame.', 'warn');
+        toast(`${icon('lock')} Win the Champions of the Universe to open the Hall of Fame.`, 'warn');
         name = 'kitchen';
       } else if (scr.lock === 'worlds') {
-        toast('🔒 Win the Legendary Vat in The Fryer to discover Worlds.', 'warn');
+        toast(`${icon('lock')} Win the Legendary Vat in The Fryer to discover Worlds.`, 'warn');
         name = 'fryer';
         if (isLocked(SCREENS.fryer)) name = 'shop';
       } else {
-        toast(`🔒 ${UNLOCKS[scr.lock].name} is locked. Unlock it in the Shop.`, 'warn');
+        toast(`${icon('lock')} ${UNLOCKS[scr.lock].name} is locked. Unlock it in the Shop.`, 'warn');
         name = 'shop';
       }
     }
@@ -126,7 +130,7 @@ const app = {
       if (letterEligible(app.state, f)) {
         f.letter = true;
         toast(
-          `📜 A mysterious letter arrived for <b>${esc(f.name)}</b>. Open it in the Lab.`,
+          `${icon('scroll')} A mysterious letter arrived for <b>${esc(f.name)}</b>. Open it in the Lab.`,
           'achieve',
           5000,
         );
@@ -167,6 +171,16 @@ const app = {
   },
 };
 
+let shownBackdrop = null;
+/** Changes the scene behind the screen. It stays put while a screen redraws itself. */
+function setBackdrop(screen) {
+  if (shownBackdrop === screen) return;
+  shownBackdrop = screen;
+  const el = $('#backdrop');
+  el.className = `backdrop backdrop-${screen}`;
+  el.innerHTML = backdrop(screen);
+}
+
 /** The top bar: money and screen tabs. */
 function renderTopbar() {
   const s = app.state;
@@ -175,16 +189,16 @@ function renderTopbar() {
     .map(([id, scr]) => {
       const locked = isLocked(scr);
       if (scr.hidden && locked) return '';
-      return `<button class="nav ${app.screen === id ? 'on' : ''} ${locked ? 'locked' : ''}" data-go="${id}"><span>${locked ? '🔒' : scr.icon}</span><em>${scr.label}</em></button>`;
+      return `<button class="nav ${app.screen === id ? 'on' : ''} ${locked ? 'locked' : ''}" data-go="${id}"><span>${icon(scr.icon)}${locked ? icon('lock', 'nav-lock') : ''}</span><em>${scr.label}</em></button>`;
     })
     .join('');
   $('#topbar').innerHTML = `
-    <button class="logo" id="logoBtn" title="Main menu">French<br>Fried!</button>
+    <button class="logo" id="logoBtn" title="Main menu"><span>French</span> <span>Fried!</span></button>
     <nav>${nav}</nav>
     <div class="hud">
       <div class="money" title="Money">${fmt(app.moneyHold ?? s.money)}</div>
-      <div class="found" title="Recipes discovered">📖 ${n.toLocaleString()}<small>/${TOTAL_RECIPES.toLocaleString()}</small></div>
-      <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+      <div class="found" title="Recipes discovered">${icon('book')}${n.toLocaleString()}<small>/${TOTAL_RECIPES.toLocaleString()}</small></div>
+      <button class="icon-btn" id="settingsBtn" title="Settings">${icon('gear')}</button>
     </div>`;
   $$('[data-go]').forEach((b) => (b.onclick = () => app.go(b.dataset.go)));
   $('#logoBtn').onclick = () => {
@@ -200,23 +214,36 @@ function renderTitle() {
   const root = $('#screen');
   root.className = 'screen screen-title';
   const hasSave = discoveredCount(app.state) > 0 || app.state.stats.cooks > 0;
-  const showcase = [
-    ['ketchup', 'salt'],
-    ['chili', 'cheddar', 'cowboyhat'],
+  const boats = [
     ['truffleoil', 'parmesan', 'crown', 'sunglasses'],
+    ['chili', 'cheddar', 'bacon', 'cowboyhat'],
+    ['ketchup', 'mustard'],
   ];
+  const mascot = (f) => renderFryGuy({ name: '', traits: [], titles: [], hue: 44, ...f }, { mood: 'happy' });
   root.innerHTML = `<div class="title">
-    <div class="title-boats">${showcase.map((ids, i) => `<div class="tb tb${i}">${renderBoat(ids)}</div>`).join('')}</div>
-    <h1 class="title-logo"><span>French</span><span>Fried!</span></h1>
-    <p class="tagline">Discover all ${TOTAL_RECIPES.toLocaleString()} french fry recipes.</p>
-    <div class="title-menu">
-      <button class="btn btn-fry" id="playBtn">${hasSave ? 'Continue' : 'Start Frying'}</button>
-      <button class="btn" id="howBtn">How to Play</button>
-      <button class="btn" id="achBtn">Achievements</button>
-      <button class="btn" id="setBtn">Settings</button>
-      ${steam?.quit ? '<button class="btn" id="quitBtn">Quit</button>' : ''}
+    <div class="stand">
+      <div class="sign">
+        <h1 class="title-logo"><span>French</span> <span>Fried!</span></h1>
+        <div class="bulbs" aria-hidden="true">${'<i></i>'.repeat(18)}</div>
+      </div>
+      ${awningSvg()}
+      <div class="stand-window">${boats.map((ids, i) => `<div class="tb tb${i}">${renderBoat(ids)}</div>`).join('')}</div>
+      <div class="stand-front">
+        <p class="tagline">Discover all ${TOTAL_RECIPES.toLocaleString()} french fry recipes</p>
+        <div class="title-menu">
+          <button class="btn btn-fry" id="playBtn">${hasSave ? 'Continue' : 'Start Frying'}</button>
+          <div class="title-more">
+            <button class="btn" id="howBtn">How to Play</button>
+            <button class="btn" id="achBtn">Achievements</button>
+            <button class="btn" id="setBtn">Settings</button>
+            ${steam?.quit ? '<button class="btn" id="quitBtn">Quit</button>' : ''}
+          </div>
+        </div>
+      </div>
+      <div class="mascot mascot-l">${mascot({ traits: ['curly'] })}</div>
+      <div class="mascot mascot-r">${mascot({ species: 'burger', creature: 'doubledecker' })}</div>
     </div>
-    <p class="muted small">v1.0 · Progress saves automatically</p>
+    <p class="title-note">v1.0 · Progress saves automatically</p>
   </div>`;
   $('#playBtn').onclick = () => {
     unlockAudio();
@@ -239,11 +266,11 @@ function showHowTo(firstTime) {
     `<h2>How to Play</h2>
     <ol class="howto">
       <li><b>Play ingredient cards</b> from your hand onto the fry boat (up to 5). Watch the toppings pile on!</li>
-      <li>Hit <b>🔥 Fry It!</b> If the combo is a recipe you haven't found, you discover it and earn big money.</li>
-      <li>Known recipes sell for cash. Duds become <i>Mystery Mush</i> — but you'll get a hint if you're close.</li>
+      <li>Hit <b>Fry It!</b> If the combo is a recipe you haven't found, you discover it and earn big money.</li>
+      <li>Known recipes sell for cash. Duds become <i>Mystery Mush</i>, but you'll get a hint if you're close.</li>
       <li>Spend money on <b>card packs</b> in the Shop. New cards shuffle into your deck.</li>
       <li>Discover enough recipes to unlock <b>Premium Packs</b>, the <b>Thrift Store</b> (weird objects!), <b>The Lab</b> and <b>The Fryer</b>.</li>
-      <li>Goal: discover all <b>${TOTAL_RECIPES.toLocaleString()}</b> recipes. Some are... unusual. 🤠</li>
+      <li>Goal: discover all <b>${TOTAL_RECIPES.toLocaleString()}</b> recipes. Some are... unusual.</li>
     </ol>
     <p class="muted">Keys: <kbd>1</kbd>–<kbd>7</kbd> play cards · <kbd>Enter</kbd> fry · <kbd>Backspace</kbd> undo · <kbd>R</kbd> redraw · <kbd>A</kbd> cook best known · <kbd>Esc</kbd> close</p>
     <button class="btn btn-primary" data-close>${firstTime ? "Let's fry!" : 'Got it'}</button>`,
@@ -296,7 +323,7 @@ function openSettings() {
                 `<option value="${k}" ${(st.difficulty || 'normal') === k ? 'selected' : ''}>${d.name} (foes ×${d.power}, prizes ×${d.reward})</option>`,
             )
             .join('')}</select></label>`
-        : '<p class="muted small">🔒 Difficulty settings unlock when a fighter wins the Champions of the Universe.</p>'
+        : `<p class="muted small">${icon('lock')} Difficulty settings unlock when a fighter wins the Champions of the Universe.</p>`
     }
     <div class="row wrap center">
       <button class="btn small" id="fsBtn">Toggle Fullscreen</button>
@@ -310,7 +337,7 @@ function openSettings() {
       <button class="btn small danger" id="resetBtn">Reset progress</button>
     </div>
     <textarea id="saveBox" rows="3" placeholder="Save code appears here / paste one to import" hidden></textarea>
-    <p class="muted small">French Fried! v1.0 — all art and audio generated in code.</p>`,
+    <p class="muted small">French Fried! v1.0. All art and audio generated in code.</p>`,
     { cls: 'center' },
   );
   const apply = () => {

@@ -1,6 +1,7 @@
 // Small DOM helpers shared by every screen.
 
-import { cardArtSvg } from '../art/cards.js';
+import { cardArtSvg, cardTint } from '../art/cards.js';
+import { icon } from '../art/icons.js';
 import { CARDS } from '../data/recipes.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -31,7 +32,7 @@ let modalClose = null;
 export function openModal(html, { cls = '', onClose, dismissable = true } = {}) {
   closeModal();
   const root = $('#modal');
-  root.innerHTML = `<div class="modal-backdrop"></div><div class="modal ${cls}" role="dialog" aria-modal="true">${dismissable ? '<button class="modal-x" aria-label="Close">✕</button>' : ''}${html}</div>`;
+  root.innerHTML = `<div class="modal-backdrop"></div><div class="modal ${cls}" role="dialog" aria-modal="true">${dismissable ? `<button class="modal-x" aria-label="Close">${icon('cross')}</button>` : ''}${html}</div>`;
   root.classList.add('open');
   modalClose = onClose || null;
   if (dismissable) {
@@ -52,6 +53,21 @@ export function closeModal() {
   cb?.();
 }
 
+/** Throws a burst of fries and paper scraps out of the middle of an element. */
+export function confetti(el, n = 34) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const colors = ['#ffc62e', '#e2321f', '#fff3dc', '#2f9a94', '#ff8fa8'];
+  box.innerHTML = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+    const d = 130 + Math.random() * 230;
+    return `<i class="${i % 2 ? 'fry-bit' : ''}" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d * 0.8 - 60)}px;--r:${Math.round(Math.random() * 900 - 450)}deg;--c:${colors[i % colors.length]};--t:${(0.9 + Math.random() * 0.7).toFixed(2)}s"></i>`;
+  }).join('');
+  el.appendChild(box);
+  setTimeout(() => box.remove(), 1900);
+}
+
 export const modalOpen = () => $('#modal')?.classList.contains('open');
 
 /** A card's tier name. */
@@ -60,40 +76,69 @@ export function tierLabel(card) {
   return card.tier;
 }
 
+const TIER_ICON = { basic: 'salt', premium: 'star' };
+
 /** Full-size playing card. */
 export function cardHtml(id, { uid, cls = '', extra = '', tag = 'button', count } = {}) {
   const c = CARDS[id];
   const tierCls = c.kind === 'object' ? `tier-object rarity-${c.rarity}` : `tier-${c.tier}`;
   const attrs = uid != null ? `data-uid="${uid}"` : `data-id="${id}"`;
-  return `<${tag} class="card ${tierCls} ${cls}" ${attrs} title="${esc(c.name)}">
-    <span class="card-name">${esc(c.name)}</span>
+  return `<${tag} class="card ${tierCls} ${cls}" style="--tint:${cardTint(c)}" ${attrs} title="${esc(c.name)}">
     <span class="card-art">${cardArtSvg(c)}</span>
-    <span class="card-foot">${tierLabel(c)}${count != null ? ` · x${count}` : ''}</span>
+    <span class="card-name">${esc(c.name)}</span>
+    <span class="card-foot">${icon(TIER_ICON[c.tier] || 'toy')}${tierLabel(c)}${count != null ? `<b>×${count}</b>` : ''}</span>
     ${extra}
   </${tag}>`;
+}
+
+/** The back of a card: what an undiscovered card looks like. */
+export function cardBackHtml(foot = '') {
+  return `<div class="card card-back"><span class="back-badge">${icon('fries')}</span>${foot ? `<span class="card-foot">${foot}</span>` : ''}</div>`;
 }
 
 /** Small icon chip of a card. */
 export function chipHtml(id, { unknown = false } = {}) {
   if (unknown) return '<span class="chip unknown" title="Unknown ingredient">?</span>';
   const c = CARDS[id];
-  return `<span class="chip ${c.kind === 'object' ? 'tier-object' : `tier-${c.tier}`}" title="${esc(c.name)}">${cardArtSvg(c)}</span>`;
+  return `<span class="chip ${c.kind === 'object' ? 'tier-object' : `tier-${c.tier}`}" style="--tint:${cardTint(c)}" title="${esc(c.name)}">${cardArtSvg(c)}</span>`;
 }
 
-/** Card pack artwork. */
+/** Card pack artwork: a crimped foil pouch with a window of fries. */
 export function packArtSvg(kind) {
-  const premium = kind === 'premium';
-  const c1 = premium ? '#2b2b3a' : '#e0342a';
-  const c2 = premium ? '#f2c94c' : '#ffd93b';
-  return `<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="foil-${kind}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${premium ? '#4a4a66' : '#ff6a4d'}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
-    <path d="M14 10 L22 4 L30 10 L38 4 L46 10 L54 4 L62 10 L70 4 L78 10 L86 4 L94 10 L102 4 L106 10 V150 L98 156 L90 150 L82 156 L74 150 L66 156 L58 150 L50 156 L42 150 L34 156 L26 150 L18 156 L14 150Z" fill="url(#foil-${kind})" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="22" y="28" width="76" height="76" rx="10" fill="${c2}" stroke="#2b1d14" stroke-width="3"/>
-    ${[34, 44, 54, 64, 74, 84].map((x, i) => `<rect x="${x - 4}" y="${40 + (i % 2) * 6}" width="9" height="${44 - (i % 2) * 6}" rx="2" fill="#f6c844" stroke="#2b1d14" stroke-width="2" transform="rotate(${(i - 2.5) * 6} ${x} 90)"/>`).join('')}
-    <path d="M30 76 H90 L84 100 H36Z" fill="#e0342a" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M42 76 L46 100 M54 76 L56 100 M66 76 L64 100 M78 76 L74 100" stroke="#fff" stroke-width="4"/>
-    <text x="60" y="126" text-anchor="middle" font-family="Lilita One, Impact, sans-serif" font-size="17" fill="${premium ? '#f2c94c' : '#fff'}" stroke="#2b1d14" stroke-width="1">${premium ? 'PREMIUM' : 'BASIC'}</text>
-    ${premium ? '<path d="M96 22 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3Z" fill="#fff6c8"/>' : ''}
+  const p = kind === 'premium';
+  const id = `pk-${kind}`;
+  const [hi, mid, lo, line] = p
+    ? ['#6a5aa8', '#33265f', '#150d30', '#0b0620']
+    : ['#ff7a55', '#dc2f1f', '#8c1413', '#4d0a10'];
+  const crimp = (y, dir) =>
+    `M12 ${y}${Array.from({ length: 12 }, (_, i) => `L${12 + i * 8 + 4} ${y + dir * 5}L${12 + (i + 1) * 8} ${y}`).join('')}`;
+  const outline = `${crimp(12, -1)}L105 26Q110 82 105 138L108 150${crimp(150, 1)
+    .replace('M12 150', '')
+    .split('L')
+    .filter(Boolean)
+    .reverse()
+    .map((q) => `L${q}`)
+    .join('')}L12 150L15 138Q10 82 15 26Z`;
+  const fries = [30, 40, 50, 60, 70, 80, 90]
+    .map(
+      (x, i) =>
+        `<g transform="rotate(${(i - 3) * 7} ${x} 112)"><rect x="${x - 5}" y="${50 + Math.abs(i - 3) * 4 + (i % 2) * 4}" width="10" height="58" rx="1.6" fill="url(#${id}y)" stroke="#8a430c" stroke-width="1.6"/><rect x="${x - 3}" y="${56 + Math.abs(i - 3) * 4 + (i % 2) * 4}" width="2.4" height="30" rx="1.2" fill="#fff6cf" opacity=".8"/></g>`,
+    )
+    .join('');
+  return `<svg class="pack-svg" viewBox="0 0 120 162" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="${lo}"/><stop offset=".2" stop-color="${mid}"/><stop offset=".36" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset=".84" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+    <linearGradient id="${id}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc6e"/><stop offset="1" stop-color="#e0891a"/></linearGradient>
+    <radialGradient id="${id}w"><stop offset="0" stop-color="${p ? '#ffe9a6' : '#fff3c9'}"/><stop offset="1" stop-color="${p ? '#c98717' : '#f4a81d'}"/></radialGradient><clipPath id="${id}c"><circle cx="60" cy="78" r="38"/></clipPath></defs>
+    <path d="${outline}" fill="url(#${id}f)" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M15 24H105M15 140H105" stroke="${line}" stroke-width="1.6" opacity=".5"/><path d="M15 26H105M15 142H105" stroke="#fff" stroke-width="1.2" opacity=".35"/>
+    ${Array.from({ length: 11 }, (_, i) => `<path d="M${20 + i * 8} 13V23M${20 + i * 8} 141V150" stroke="${line}" stroke-width="1.4" opacity=".35"/>`).join('')}
+    <circle cx="60" cy="78" r="41" fill="${p ? '#f6c445' : '#fff3dc'}" stroke="${line}" stroke-width="2"/><circle cx="60" cy="78" r="37" fill="url(#${id}w)"/>
+    <g clip-path="url(#${id}c)">${Array.from({ length: 12 }, (_, i) => `<path d="M60 78L${60 + 60 * Math.cos((i * Math.PI) / 6)} ${78 + 60 * Math.sin((i * Math.PI) / 6)}L${60 + 60 * Math.cos((i * Math.PI) / 6 + 0.26)} ${78 + 60 * Math.sin((i * Math.PI) / 6 + 0.26)}Z" fill="#fff" opacity=".3"/>`).join('')}${fries}
+    <path d="M24 88Q60 98 96 88L88 124H32Z" fill="#e2321f" stroke="#6d1016" stroke-width="2"/><path d="M36 91L42 124H49L45 93ZM56 94L57 124H64L65 94ZM76 93L72 124H79L85 91Z" fill="#fff5e4"/></g>
+    <circle cx="60" cy="78" r="37" fill="none" stroke="${line}" stroke-width="1.6" opacity=".6"/>
+    <path d="M28 14Q22 82 28 148" fill="none" stroke="#fff" stroke-width="5" opacity=".22" stroke-linecap="round"/>
+    <text x="60" y="134" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="${p ? '#ffd65c' : '#fff3dc'}">${p ? 'PREMIUM' : 'BASIC'}</text>
+    ${p ? '<path d="M96 40l2.6 -8l2.6 8l8 2.6l-8 2.6l-2.6 8l-2.6 -8l-8 -2.6Z" fill="#fff6c8"/><path d="M20 112l1.6 -5l1.6 5l5 1.6l-5 1.6l-1.6 5l-1.6 -5l-5 -1.6Z" fill="#fff6c8"/>' : ''}
   </svg>`;
 }
 

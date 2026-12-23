@@ -2,10 +2,9 @@
 // world picker, world tabs, the world banner, and the Explore backdrop.
 
 import { makeRng } from '../game/rng.js';
-import { INK, f, shade } from './paint.js';
+import { finish, INK, f, shade } from './paint.js';
 
 const S = (w = 3) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-let seq = 0;
 
 function sky(id, stops) {
   return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
@@ -267,8 +266,30 @@ const SCENES = {
   alien: alienScene,
 };
 
+/** The light in each world: [sun or moon glow, x, y, the haze along the horizon]. */
+const LIGHT = {
+  hotdog: ['#fff0a0', 330, 250, '#ff8a4a'],
+  burger: ['#fff3c0', 200, 60, '#fff0c0'],
+  soda: ['#ffffff', 620, 40, '#d8f4ff'],
+  cottoncandy: ['#fff6d8', 400, 120, '#ffe0f4'],
+  alien: ['#ff9df0', 600, 100, '#ff7cf0'],
+};
+
+const drawn = new Map();
 /** Full scene SVG. It covers its box (slice) so it works as a background at any size. */
 export function worldScene(worldId, cls = '') {
-  const id = `ws${++seq}`;
-  return `<svg class="world-scene ${cls}" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${(SCENES[worldId] || hotdogScene)(id)}</svg>`;
+  const key = SCENES[worldId] ? worldId : 'hotdog';
+  if (!drawn.has(key)) {
+    const id = `ws-${key}`;
+    const [glow, x, y, haze] = LIGHT[key];
+    // The scene itself, then its light: a glow in the sky, haze on the horizon, and a darker foreground.
+    drawn.set(
+      key,
+      `${finish(SCENES[key](id))}<defs><radialGradient id="${id}g"><stop offset="0" stop-color="${glow}" stop-opacity=".7"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="${haze}" stop-opacity="0"/><stop offset=".66" stop-color="${haze}" stop-opacity=".34"/><stop offset=".74" stop-color="${haze}" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${id}v" cx=".5" cy=".42" r=".75"><stop offset=".5" stop-color="#1a0620" stop-opacity="0"/><stop offset="1" stop-color="#1a0620" stop-opacity=".55"/></radialGradient></defs>
+      <circle cx="${x}" cy="${y}" r="300" fill="url(#${id}g)"/><rect width="800" height="450" fill="url(#${id}h)"/><rect width="800" height="450" fill="url(#${id}v)"/>`,
+    );
+  }
+  return `<svg class="world-scene ${cls}" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${drawn.get(key)}</svg>`;
 }

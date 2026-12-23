@@ -1,5 +1,6 @@
 // The Fryer: bracket tournaments for lab fighters. Losers get fried.
 
+import { icon } from '../art/icons.js';
 import { sfx } from '../audio.js';
 import {
   LEAGUES,
@@ -42,9 +43,9 @@ function leagueButton(s, L, fry) {
   const champs = s.fryer.champions[L.id] || 0;
   const won = fry?.titles?.includes(L.id);
   return `<button class="league ${ui.league === L.id ? 'sel' : ''} ${open ? '' : 'locked'}" data-league="${L.id}" ${open ? '' : 'disabled'}>
-    <b>${open ? '' : '🔒 '}${L.name}${won ? ' <span class="won-badge">🏆 won</span>' : ''}</b>
+    <b>${open ? '' : icon('lock')}${L.name}${won ? ` <span class="won-badge">${icon('trophy')} won</span>` : ''}</b>
     <span>${leagueLine(L)}</span>
-    <span class="muted">Entry ${L.entry ? fmt(L.entry) : 'free'}${champs ? ` · 👑 ${champs}× champion` : ''}${!open ? ` · ${esc(why)}` : ''}</span>
+    <span class="muted">Entry ${L.entry ? fmt(L.entry) : 'free'}${champs ? ` · ${icon('crown')} ${champs}× champion` : ''}${!open ? ` · ${esc(why)}` : ''}</span>
   </button>`;
 }
 
@@ -68,13 +69,13 @@ export function renderFryer(app, root) {
   const worldArenas = WORLD_ARENA_LIST.filter((L) => worldOwned(s, L.world) && L.world !== 'alien');
   const universe = WORLD_ARENA_LIST.filter((L) => L.world === 'alien' && worldOwned(s, 'alien'));
   root.innerHTML = `<section class="fryer">
-    <div class="fryer-head"><h1>🔥 The Fryer</h1><p class="muted">Enter a fighter in a single-elimination bracket. Every round you win pays out; win the final to be crowned champion. Lose once and your fighter is <b>fried and discarded</b>.</p>
+    <div class="fryer-head"><h1>The Fryer</h1><p class="muted">Enter a fighter in a single-elimination bracket. Every round you win pays out; win the final to be crowned champion. Lose once and your fighter is <b>fried and discarded</b>.</p>
       <p>Record: <b>${s.fryer.wins}</b> wins · <b>${s.fryer.losses}</b> fighters lost</p></div>
     <div class="fryer-body">
-      <div><h2>Choose a fighter</h2><div class="fry-list">${fries.map((f) => fryCardHtml(f, { selected: f.id === ui.fry })).join('') || '<p class="muted">Your Lab is empty. Grow a fry first!</p>'}</div></div>
-      <div><h2>Choose a tournament</h2><div class="leagues">${LEAGUES.map((L) => leagueButton(s, L, fry)).join('')}</div>
+      <div class="board"><h2>Choose a fighter</h2><div class="fry-list">${fries.map((f) => fryCardHtml(f, { selected: f.id === ui.fry })).join('') || '<p class="muted">Your Lab is empty. Grow a fry first!</p>'}</div></div>
+      <div class="board"><h2>Choose a tournament</h2><div class="leagues">${LEAGUES.map((L) => leagueButton(s, L, fry)).join('')}</div>
         ${worldArenas.length ? `<h3>World Arenas</h3><div class="leagues">${worldArenas.map((L) => leagueButton(s, L, fry)).join('')}</div>` : ''}
-        ${universe.length ? `<h3>🛸 Alien Planet</h3><div class="leagues">${universe.map((L) => leagueButton(s, L, fry)).join('')}</div>` : ''}
+        ${universe.length ? `<h3>${icon('ufo')} Alien Planet</h3><div class="leagues">${universe.map((L) => leagueButton(s, L, fry)).join('')}</div>` : ''}
         <p class="muted small">Each fighter earns its own way up: win a tournament to unlock the next one for that fighter.</p>
         <button class="btn btn-fry" id="enterBtn" ${fry && canEnter(s, ui.league, fry) ? '' : 'disabled'}>Enter the bracket</button></div>
     </div>
@@ -104,6 +105,7 @@ export function renderFryer(app, root) {
     }
     sfx('sizzle');
     app.commit();
+    $('#screen').scrollTop = 0;
   };
 }
 
@@ -112,7 +114,7 @@ export function bracketHtml(slots, rounds, L, playerName) {
   const cols = [];
   for (let r = 0; r <= L.rounds; r++) {
     const alive = rounds[r];
-    const title = r === L.rounds ? '👑 Champion' : roundName(L, r);
+    const title = r === L.rounds ? `${icon('crown')} Champion` : roundName(L, r);
     if (!alive) {
       const n = 2 ** (L.rounds - r);
       cols.push(
@@ -123,7 +125,7 @@ export function bracketHtml(slots, rounds, L, playerName) {
     const next = rounds[r + 1];
     const name = (i) => (i === 0 ? playerName : slots[i].name);
     const ent = (i) =>
-      `<div class="bent ${i === 0 ? 'you' : ''} ${next ? (next.includes(i) ? 'won' : 'lost') : ''}" title="${esc(name(i))}">${i === 0 ? '🍟 ' : ''}${esc(name(i))}</div>`;
+      `<div class="bent ${i === 0 ? 'you' : ''} ${next ? (next.includes(i) ? 'won' : 'lost') : ''}" title="${esc(name(i))}">${i === 0 ? icon('fries') : ''}${esc(name(i))}</div>`;
     const groups = [];
     if (r === L.rounds) groups.push(`<div class="bmatch">${ent(alive[0])}</div>`);
     else
@@ -151,11 +153,11 @@ function renderArena(app, root, result) {
   let verdict = '';
   if (result && !ui.animating) {
     if (result.fried)
-      verdict = `<div class="verdict lose"><h2>🔥 FRIED! 🔥</h2><p>${esc(fry.name)} lost in the ${roundName(L, round)} and was dunked in the deep fryer. Goodbye, brave fighter.</p><button class="btn" id="okBtn">Pour one out</button></div>`;
+      verdict = `<div class="verdict lose"><h2>Fried!</h2><p>${esc(fry.name)} lost in the ${roundName(L, round)} and was dunked in the deep fryer. Goodbye, brave fighter.</p><button class="btn" id="okBtn">Pour one out</button></div>`;
     else if (result.universe)
-      verdict = `<div class="verdict win universe"><h2>🌌 CHAMPION OF THE UNIVERSE 🌌</h2><p>${esc(fry.name)} defeated 127 of the galaxy's fiercest fighters! +${fmt(result.bonus)}.</p><p><b>🏛️ The Hall of Fame is open</b> and <b>difficulty settings</b> are unlocked in Settings.</p><button class="btn btn-primary" id="okBtn">Legendary!</button></div>`;
+      verdict = `<div class="verdict win universe">${icon('galaxy', 'hero')}<h2>Champion of the Universe</h2><p>${esc(fry.name)} defeated 127 of the galaxy's fiercest fighters! +${fmt(result.bonus)}.</p><p><b>The Hall of Fame is open</b> and <b>difficulty settings</b> are unlocked in Settings.</p><button class="btn btn-primary" id="okBtn">Legendary!</button></div>`;
     else if (result.champion)
-      verdict = `<div class="verdict win"><h2>👑 CHAMPION! 👑</h2><p>${esc(fry.name)} won the ${L.name} bracket! +${fmt(result.bonus)} champion purse.</p>${L.id === 'legend' ? '<p><b>🌍 New Worlds discovered!</b> Visit the Worlds tab to choose your first destination for free.</p>' : ''}${result.letter ? '<p><b>📜 A mysterious letter has arrived for your champion...</b></p><button class="btn btn-primary" id="letterOpen">Open the letter</button> ' : ''}<button class="btn ${result.letter ? '' : 'btn-primary'}" id="okBtn">Glory!</button></div>`;
+      verdict = `<div class="verdict win">${icon('crown', 'hero')}<h2>Champion!</h2><p>${esc(fry.name)} won the ${L.name} bracket! +${fmt(result.bonus)} champion purse.</p>${L.id === 'legend' ? '<p><b>New Worlds discovered!</b> Visit the Worlds tab to choose your first destination for free.</p>' : ''}${result.letter ? '<p><b>A mysterious letter has arrived for your champion...</b></p><button class="btn btn-primary" id="letterOpen">Open the letter</button> ' : ''}<button class="btn ${result.letter ? '' : 'btn-primary'}" id="okBtn">Glory!</button></div>`;
     else
       verdict = `<div class="verdict win"><h2>${roundName(L, round)} won!</h2><p>+${fmt(result.prize)}. Next up: the ${roundName(L, round + 1)}.</p><button class="btn btn-primary" id="okBtn">Continue</button></div>`;
   }
@@ -165,15 +167,15 @@ function renderArena(app, root, result) {
     <div class="arena-head"><h1>${L.name}</h1><p class="round-name">${roundName(L, round)}</p><p class="muted">${result ? '' : stake}</p></div>
     ${ringHtml(fry, opp, { theme, hp: done ? [last.hpA, last.hpB] : null, moodA: done && result.fried ? 'dead' : 'idle', moodB: done && !result.fried ? 'dead' : 'idle' })}
     ${verdict}
-    <div class="battle-log" id="blog">${done ? logHtml(result.battle.events) : result ? '' : '<p class="muted">Scout your opponent, then fight. You can withdraw between rounds and keep your fighter (and your winnings).</p>'}</div>
     ${
       !result
-        ? `<div class="row center"><button class="btn btn-fry" id="fightBtn">⚔️ FIGHT!</button><button class="btn" id="withdrawBtn">Withdraw (keep fighter)</button></div>
+        ? `<div class="row center"><button class="btn btn-fry" id="fightBtn">${icon('swords')} Fight!</button><button class="btn" id="withdrawBtn">Withdraw (keep fighter)</button></div>
+      <p class="muted">Scout your opponent, then fight. You can withdraw between rounds and keep your fighter (and your winnings).</p>
       <details class="scout"><summary>Scout the opponent</summary>${statBlock(opp)}</details>`
-        : ''
+        : `<div class="battle-log" id="blog">${done ? logHtml(result.battle.events) : ''}</div>`
     }
-    <h2 class="center">Bracket</h2>
-    ${bracketHtml(bracket.slots, done ? bracket.rounds : bracket.rounds.slice(0, round + 1), L, fry.name)}
+    <div class="board bracket-board"><h2 class="center">Bracket</h2>
+    ${bracketHtml(bracket.slots, done ? bracket.rounds : bracket.rounds.slice(0, round + 1), L, fry.name)}</div>
   </section>`;
 
   if (done) {
@@ -214,6 +216,7 @@ function fight(app) {
   // Prize money and achievements stay hidden until the fight has played out.
   app.commit({ hold: { money: before } });
   const root = document.getElementById('screen');
+  root.scrollTop = 0;
   animateBattle(root, res.battle, {
     log: $('#blog', root),
     onDone: (left) => {

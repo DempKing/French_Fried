@@ -2,7 +2,7 @@
 // space as the fry fighters so they share faces, arms and legs.
 
 import { makeRng } from '../game/rng.js';
-import { INK, blobPts, cel, circle, ellipse, f, rrect, shade, smoothClosed } from './paint.js';
+import { INK, blobPts, cel, circle, ellipse, f, finish, rrect, shade, smoothClosed } from './paint.js';
 
 const S = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 /** A zigzag line (teeth, lightning, spikes). */
@@ -27,6 +27,7 @@ function hotdog(variant, dead) {
   if (variant === 'corndog') {
     return {
       faceY: 42,
+      top: 8,
       body: `<path d="M50 84V102" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M50 84V102" stroke="#e6c79a" stroke-width="4" stroke-linecap="round"/>
       ${cel(smoothClosed(blobPts(makeRng('corndog'), 50, 46, 24, 40, 16, 0.05)), dead ? '#7a4a1e' : '#e2a640', { depth: 5, hl: [40, 26, 4, 10, 10] })}
       ${[
@@ -44,7 +45,8 @@ function hotdog(variant, dead) {
   }
   const top = variant === 'footlong' ? -6 : 6;
   return {
-    faceY: variant === 'footlong' ? 34 : 40,
+    faceY: variant === 'footlong' ? 30 : 34,
+    top: top + 2,
     body: `
     ${cel(rrect(22, 26, 18, 66, 9), bun, { depth: 3, hl: [27, 40, 2, 10, 0] })}
     ${cel(rrect(36, top, 28, 96 - top, 14), sausage, { depth: 5, hl: [42, top + 14, 3, 12, 0], light: 0.45 })}
@@ -108,7 +110,7 @@ function burger(variant, dead) {
       `<path d="M50 ${topY - 36}V${topY - 52}" stroke="${INK}" stroke-width="3"/><path d="M50 ${topY - 52}l14 4l-14 4Z" fill="#e0342a" ${S}/>`,
     );
   const body = `<g transform="translate(${f(50 - 50 * small)} ${f(92 - 92 * small)}) scale(${small})">${parts.join('')}</g>`;
-  return { faceY: 92 - (92 - (topY - 20)) * small, body };
+  return { faceY: 92 - (92 - (topY - 20)) * small, top: 92 - (92 - (topY - 34)) * small, body };
 }
 
 // Soda World
@@ -142,7 +144,7 @@ function soda(variant, dead) {
           `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff4ff" stroke="${INK}" stroke-width=".8"/>`,
       )
       .join('')}`;
-  return { faceY: top + 20, body };
+  return { faceY: top + 17, top: variant === 'float' ? 6 : top, body };
 }
 
 // Cotton Candy World
@@ -170,7 +172,7 @@ function cottoncandy(variant, dead) {
     ${cel('M42 66L50 100L58 66Z', '#fff', { depth: 1.5, sw: 2.4 })}<path d="M44 74l10 -2M46 84l7 -2" stroke="#3a7bd5" stroke-width="2.4"/>
     ${puffs.map(([x, y, r], i) => cel(circle(x, y, r), pal[i % pal.length], { depth: 3, dark: -0.12, sw: 2.4, hl: [x - r * 0.35, y - r * 0.4, r * 0.3, r * 0.18], light: 0.7 })).join('')}
     ${variant === 'storm' ? `<path d="M74 54L66 70H74L64 88L84 64H74L82 54Z" fill="#ffe36d" ${S}/>` : ''}`;
-  return { faceY: 40, body };
+  return { faceY: 36, top: 8, body };
 }
 
 // Alien Planet
@@ -189,6 +191,7 @@ function alien(variant, dead) {
     case 'blob':
       return {
         faceY: 46,
+        top: 26,
         body: `${cel(smoothClosed(blobPts(makeRng('gloop'), 50, 56, 32, 34, 14, 0.1)), g('#7be36b'), { depth: 6, hl: [36, 36, 8, 5] })}
         ${[
           [30, 86, 8],
@@ -205,6 +208,7 @@ function alien(variant, dead) {
     case 'squid':
       return {
         faceY: 36,
+        top: 10,
         body: `${[18, 30, 42, 58, 70, 82].map((x, i) => `<path d="M${x} 58Q${x + (i % 2 ? 8 : -8)} 80 ${x + (i < 3 ? -6 : 6)} 98" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x} 58Q${x + (i % 2 ? 8 : -8)} 80 ${x + (i < 3 ? -6 : 6)} 98" fill="none" stroke="${g('#b06bff')}" stroke-width="5.5" stroke-linecap="round"/>`).join('')}
         ${cel('M16 60Q12 10 50 8Q88 10 84 60Q50 70 16 60Z', g('#b06bff'), { depth: 6, hl: [34, 24, 9, 5] })}
         ${[
@@ -219,6 +223,7 @@ function alien(variant, dead) {
     case 'cyborg':
       return {
         faceY: 42,
+        top: 12,
         body: `${cel(rrect(28, 56, 44, 34, 8), g('#9aa7b5'), { depth: 3 })}<rect x="38" y="64" width="24" height="12" rx="2" fill="#3fe0ff" ${S}/>
         ${cel(circle(50, 40, 24), g('#e0532a'), { depth: 5, hl: [40, 30, 6, 4] })}
         <path d="M24 40Q24 10 50 10Q76 10 76 40" fill="#cdeeff" opacity=".55" ${S}/>
@@ -235,6 +240,7 @@ function alien(variant, dead) {
     default: // gray
       return {
         faceY: 38,
+        top: 12,
         body: `${cel(rrect(38, 58, 24, 34, 10), g('#a9c4a0'), { depth: 3 })}
         ${cel(ellipse(50, 36, 30, 26), g('#b7d4ae'), { depth: 5, hl: [38, 22, 8, 4] })}
         ${antennae(38, 62, 14, '#7be36b')}`,
@@ -244,8 +250,15 @@ function alien(variant, dead) {
 
 const BODIES = { hotdog, burger, soda, cottoncandy, alien };
 
+const drawnBodies = new Map();
+/** A creature's body, and where its face and the top of its head are. Drawn once, then reused. */
 export function creatureBody(species, variant, dead = false) {
-  return (BODIES[species] || hotdog)(variant, dead);
+  const key = `${species}-${variant}-${dead}`;
+  if (!drawnBodies.has(key)) {
+    const drawn = (BODIES[species] || hotdog)(variant, dead);
+    drawnBodies.set(key, { ...drawn, body: finish(drawn.body) });
+  }
+  return drawnBodies.get(key);
 }
 
 /** Accessories that mark a fry as spliced with world DNA. Returns [behind, front]. */

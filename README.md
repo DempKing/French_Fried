@@ -75,7 +75,7 @@ The code has no runtime dependencies. It is plain ES modules:
 | Path            | What                                                                      |
 | --------------- | ------------------------------------------------------------------------- |
 | `src/data/`     | ingredients, objects, recipe book + generator                             |
-| `src/art/`      | SVG card art, fry boat renderer, GMO fry characters                       |
+| `src/art/`      | SVG card art, fry boat renderer, fighters, icons, backdrops and lighting  |
 | `src/game/`     | state/saves, kitchen (deck/hand/frying), shops, lab & fryer, achievements |
 | `src/ui/`       | screens                                                                   |
 | `electron/`     | desktop shell + preload (fullscreen, quit, Steam achievements)            |

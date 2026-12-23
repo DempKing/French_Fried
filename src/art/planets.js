@@ -2,7 +2,7 @@
 // round mask, and the CSS adds spherical shading, an atmosphere and an axial tilt.
 
 import { makeRng } from '../game/rng.js';
-import { INK, blob, circle, ellipse, f, rrect, shade } from './paint.js';
+import { blob, circle, edge, ellipse, f, rrect, shade } from './paint.js';
 
 const W = 200; // one full trip around the planet
 const H = 100;
@@ -144,7 +144,7 @@ function ring(color, half) {
   // The back half of the ring sits behind the ball, the front half passes in front.
   const d = half === 'back' ? 'M6 50A94 22 0 0 1 194 50' : 'M194 50A94 22 0 0 1 6 50';
   return `<svg class="planet-ring ${half}" viewBox="0 0 200 100" aria-hidden="true">
-    <path d="${d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="${edge(color)}" stroke-width="10" stroke-linecap="round"/>
     <path d="${d}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
     <path d="${d}" fill="none" stroke="${shade(color, -0.25)}" stroke-width="1.5" stroke-dasharray="3 5" transform="translate(0 1)"/>
   </svg>`;
@@ -170,7 +170,7 @@ export function planetSvg(id, { x = 0, y = 0, size = 100 } = {}) {
   const ringPath = (half) => (half === 'back' ? 'M-44 50A94 22 0 0 1 144 50' : 'M144 50A94 22 0 0 1 -44 50');
   const ring = (half) =>
     r
-      ? `<g transform="rotate(-14 50 50)"><path d="${ringPath(half)}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="${ringPath(half)}" fill="none" stroke="${r}" stroke-width="6" stroke-linecap="round"/></g>`
+      ? `<g transform="rotate(-14 50 50)"><path d="${ringPath(half)}" fill="none" stroke="${edge(r)}" stroke-width="10" stroke-linecap="round"/><path d="${ringPath(half)}" fill="none" stroke="${r}" stroke-width="6" stroke-linecap="round"/></g>`
       : '';
   return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100" overflow="visible">
     <defs><clipPath id="${k}c"><circle cx="50" cy="50" r="48"/></clipPath>
@@ -178,7 +178,7 @@ export function planetSvg(id, { x = 0, y = 0, size = 100 } = {}) {
     <circle cx="50" cy="50" r="54" fill="${GLOW[id]}" opacity=".35"/>
     ${ring('back')}
     <g clip-path="url(#${k}c)"><g transform="rotate(-14 50 50) translate(-30 0)">${tile}<g transform="translate(${W} 0)">${tile}</g></g><circle cx="50" cy="50" r="48" fill="url(#${k}s)"/></g>
-    <circle cx="50" cy="50" r="48" fill="none" stroke="${INK}" stroke-width="3"/>
+    <circle cx="50" cy="50" r="48" fill="none" stroke="#1a0b2e" stroke-width="2.4"/>
     ${ring('front')}
   </svg>`;
 }

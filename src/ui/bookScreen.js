@@ -1,6 +1,7 @@
 // The Recipe Book: every one of the 1,001 recipes, discovered or not.
 
-import { renderBoat } from '../art/fries.js';
+import { boatSilhouette, renderBoat } from '../art/fries.js';
+import { icon } from '../art/icons.js';
 import { RECIPES, TOTAL_RECIPES } from '../data/recipes.js';
 import { knownReward } from '../game/kitchen.js';
 import { discoveredCount } from '../game/state.js';
@@ -44,17 +45,17 @@ export function renderBook(app, root) {
       const rumor = s.rumors[r.key];
       if (found) {
         return `<button class="entry found tier-${r.tier}" data-key="${r.key}">
-        <span class="num">#${r.id + 1}</span>${renderBoat(r.ids, { cls: 'thumb' })}
+        <span class="num">#${r.id + 1}</span><span class="photo">${renderBoat(r.ids, { cls: 'thumb' })}</span>
         <span class="ename">${esc(r.name)}</span>
         <span class="chips">${r.ids.map((id) => chipHtml(id)).join('')}</span></button>`;
       }
       if (rumor) {
         return `<div class="entry rumor tier-${r.tier}"><span class="num">#${r.id + 1}</span>
-        <div class="mystery">🕵️</div><span class="ename">${esc(r.name)}</span>
+        <div class="mystery">${boatSilhouette()}${icon('spy')}</div><span class="ename">${esc(r.name)}</span>
         <span class="chips">${r.ids.map((id, i) => chipHtml(id, { unknown: i > 0 })).join('')}</span></div>`;
       }
       return `<div class="entry locked tier-${r.tier}"><span class="num">#${r.id + 1}</span>
-      <div class="mystery">?</div><span class="ename">???</span>
+      <div class="mystery">${boatSilhouette()}<b>?</b></div><span class="ename">???</span>
       <span class="chips">${r.ids.map(() => chipHtml(null, { unknown: true })).join('')}</span></div>`;
     })
     .join('');
@@ -87,9 +88,9 @@ export function renderBook(app, root) {
     </div>
     <div class="entries">${entries || '<p class="muted center">Nothing here yet. Get frying!</p>'}</div>
     <div class="pager">
-      <button class="btn small" id="prevPg" ${view.page ? '' : 'disabled'}>◀ Prev</button>
+      <button class="btn small" id="prevPg" ${view.page ? '' : 'disabled'}>‹ Prev</button>
       <span>Page ${view.page + 1} / ${pages}</span>
-      <button class="btn small" id="nextPg" ${view.page < pages - 1 ? '' : 'disabled'}>Next ▶</button>
+      <button class="btn small" id="nextPg" ${view.page < pages - 1 ? '' : 'disabled'}>Next ›</button>
     </div>
   </section>`;
 
